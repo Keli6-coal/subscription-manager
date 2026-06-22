@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>报刊订阅 - 用户端</title>
+<link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#e8f2ff;color:#333}
+
+/* ====== 用户端登录页 - 科技风设计 ====== */
+.auth-page{
+  min-height:100vh;
+  display:flex;
+  position:relative;
+  overflow:hidden;
+  background: linear-gradient(135deg, #e6f0ff 0%, #dde8ff 25%, #e8e4ff 50%, #f0e8ff 75%, #f5f0ff 100%);
+}
+
+/* 背景科技网格 */
+.auth-page::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  background-image:
+    linear-gradient(rgba(120,160,255,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120,160,255,0.05) 1px, transparent 1px);
+  background-size:50px 50px;
+  z-index:0;
+}
+
+/* 背景光晕 - 多层渐变 */
+.auth-page::after{
+  content:'';
+  position:absolute;
+  top:-20%;left:-20%;
+  width:70%;height:90%;
+  background:radial-gradient(ellipse at 30% 40%, rgba(100,180,255,0.12) 0%, transparent 60%);
+  z-index:0;
+}
+.auth-page .bg-glow-1{
+  position:absolute;
+  top:40%;left:10%;
+  width:400px;height:400px;
+  background:radial-gradient(ellipse, rgba(140,120,255,0.08) 0%, transparent 70%);
+  z-index:0;
+  animation:pulseGlow 8s ease-in-out infinite;
+}
+.auth-page .bg-glow-2{
+  position:absolute;
+  bottom:10%;left:20%;
+  width:300px;height:300px;
+  background:radial-gradient(ellipse, rgba(80,160,255,0.06) 0%, transparent 70%);
+  z-index:0;
+  animation:pulseGlow 10s ease-in-out infinite reverse;
+}
+@keyframes pulseGlow{
+  0%,100%{transform:scale(1);opacity:0.5}
+  50%{transform:scale(1.2);opacity:0.8}
+}
+
+/* 浮动粒子 */
+.particle{position:absolute;border-radius:50%;animation:floatParticle 20s infinite;z-index:0;pointer-events:none}
+.particle:nth-child(1){width:6px;height:6px;top:15%;left:8%;animation-delay:0s;background:rgba(100,160,255,0.25)}
+.particle:nth-child(2){width:10px;height:10px;top:60%;left:3%;animation-delay:3s;background:rgba(180,140,255,0.18)}
+.particle:nth-child(3){width:5px;height:5px;top:30%;left:22%;animation-delay:6s;background:rgba(120,180,255,0.2)}
+.particle:nth-child(4){width:8px;height:8px;top:75%;left:12%;animation-delay:9s;background:rgba(160,130,255,0.15)}
+.particle:nth-child(5){width:4px;height:4px;top:45%;left:18%;animation-delay:12s;background:rgba(90,170,255,0.22)}
+.particle:nth-child(6){width:7px;height:7px;top:25%;left:15%;animation-delay:4s;background:rgba(170,120,255,0.16)}
+.particle:nth-child(7){width:5px;height:5px;top:85%;left:20%;animation-delay:7s;background:rgba(110,160,255,0.2)}
+@keyframes floatParticle{
+  0%,100%{transform:translateY(0) translateX(0) scale(1);opacity:0.4}
+  25%{transform:translateY(-30px) translateX(10px) scale(1.2);opacity:0.7}
+  50%{transform:translateY(-50px) translateX(-5px) scale(1.5);opacity:0.9}
+  75%{transform:translateY(-20px) translateX(15px) scale(1.1);opacity:0.6}
+}
+
+/* ====== 左侧：数据海报设计 ====== */
+.login-visual{
+  flex:0 0 55%;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  position:relative;
+  z-index:1;
+  padding:40px 20px;
+}
+
+/* 3D电脑模型容器 */
+.computer-model{
+  position:relative;
+  width:580px;
+  height:450px;
+  perspective:1200px;
+  transform:rotateY(-8deg) rotateX(3deg);
+  transform-style:preserve-3d;
+}
+
+/* 环绕光带 */
+.ring-light{
+  position:absolute;
+  top:50%;left:50%;
+  width:500px;height:500px;
+  transform:translate(-50%,-50%) rotateX(70deg);
+  border-radius:50%;
+  border:2px solid rgba(100,160,255,0.15);
+  animation:ringRotate 20s linear infinite;
+  z-index:-1;
+}
+.ring-light::before{
+  content:'';
+  position:absolute;
+  top:-2px;left:30%;
+  width:40%;height:4px;
+  background:linear-gradient(90deg, transparent, rgba(100,180,255,0.4), rgba(160,130,255,0.3), transparent);
+  border-radius:2px;
+}
+@keyframes ringRotate{
+  0%{transform:translate(-50%,-50%) rotateX(70deg) rotateZ(0deg)}
+  100%{transform:translate(-50%,-50%) rotateX(70deg) rotateZ(360deg)}
+}
+
+/* 显示器 - 亚克力磨砂玻璃质感 */
+.monitor{
+  position:absolute;
+  width:420px;height:300px;
+  left:80px;top:15px;
+  background:linear-gradient(145deg, rgba(200,230,255,0.3), rgba(220,210,255,0.2), rgba(230,220,255,0.25));
+  border-radius:22px;
+  border:1.5px solid rgba(255,255,255,0.7);
+  backdrop-filter:blur(30px);
+  -webkit-backdrop-filter:blur(30px);
+  box-shadow:
+    0 25px 80px rgba(100,140,255,0.18),
+    0 10px 30px rgba(140,120,255,0.1),
+    inset 0 1px 0 rgba(255,255,255,0.8),
+    inset 0 -1px 0 rgba(255,255,255,0.3);
+  transform:rotateY(3deg);
+  transform-style:preserve-3d;
+  overflow:hidden;
+  position:relative;
+}
+.monitor::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  background:linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%);
+  pointer-events:none;
+}
+.monitor-glow{
+  position:absolute;
+  top:3px;left:3px;right:3px;bottom:3px;
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,0.4);
+  pointer-events:none;
+  animation:glowPulse 4s ease-in-out infinite;
+}
+@keyframes glowPulse{
+  0%,100%{opacity:0.3}
+  50%{opacity:0.6}
+}
+
+/* 屏幕内容 */
+.screen-content{
+  position:absolute;
+  top:16px;left:16px;right:16px;bottom:16px;
+  background:rgba(255,255,255,0.6);
+  backdrop-filter:blur(15px);
+  -webkit-backdrop-filter:blur(15px);
+  border-radius:16px;
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.screen-nav{
+  display:flex;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid rgba(100,140,255,0.08)
+}
+.nav-dot{width:8px;height:8px;border-radius:50%}
+.nav-dot.red{background:rgba(255,100,100,0.6)}
+.nav-dot.yellow{background:rgba(255,200,100,0.6)}
+.nav-dot.green{background:rgba(100,200,100,0.6)}
+.nav-title{font-size:10px;color:rgba(100,130,255,0.4);margin-left:12px;font-weight:500}
+
+/* 图表和表格 */
+.chart-section{display:flex;flex-direction:column;gap:8px}
+.chart-header{display:flex;align-items:center;justify-content:space-between}
+.chart-header .title{font-size:11px;color:rgba(100,130,255,0.6);font-weight:600}
+.chart-header .subtitle{font-size:9px;color:rgba(100,130,255,0.3)}
+.chart-bar-group{display:flex;align-items:flex-end;gap:5px;height:65px;padding:0 5px}
+.chart-bar{
+  flex:1;border-radius:5px 5px 0 0;min-height:10px;
+  background:linear-gradient(180deg, rgba(100,160,255,0.8), rgba(140,120,255,0.5));
+  animation:barGrow 1.5s ease-out;transform-origin:bottom;position:relative;
+}
+.chart-bar::after{content:'';position:absolute;top:0;left:0;right:0;height:30%;background:linear-gradient(180deg, rgba(255,255,255,0.4), transparent);border-radius:5px 5px 0 0}
+.chart-bar:nth-child(1){height:38px;animation-delay:0s}
+.chart-bar:nth-child(2){height:56px;animation-delay:0.1s}
+.chart-bar:nth-child(3){height:30px;animation-delay:0.2s}
+.chart-bar:nth-child(4){height:65px;animation-delay:0.3s}
+.chart-bar:nth-child(5){height:45px;animation-delay:0.4s}
+.chart-bar:nth-child(6){height:52px;animation-delay:0.5s}
+.chart-bar:nth-child(7){height:32px;animation-delay:0.6s}
+.chart-bar:nth-child(8){height:48px;animation-delay:0.7s}
+@keyframes barGrow{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
+
+.line-chart{height:45px;position:relative;margin:4px 0}
+.line-chart svg{width:100%;height:100%}
+.line-chart path{stroke:rgba(100,160,255,0.7);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:200;stroke-dashoffset:200;animation:drawLine 2s ease-out forwards}
+.line-chart .area{fill:url(#lineGradient);opacity:0.3}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+
+.table-section{display:flex;flex-direction:column;gap:6px}
+.table-header{display:flex;align-items:center;justify-content:space-between}
+.table-header .title{font-size:11px;color:rgba(100,130,255,0.6);font-weight:600}
+.table-header .more{font-size:9px;color:rgba(100,130,255,0.3);cursor:pointer}
+.mini-table{display:flex;flex-direction:column;gap:4px}
+.mini-row{display:flex;gap:5px;align-items:center}
+.mini-row .cell{height:9px;border-radius:4px;flex:1}
+.mini-row .cell:first-child{flex:0 0 35px;background:rgba(100,140,255,0.1)}
+.mini-row .cell.blue{background:linear-gradient(90deg, rgba(100,160,255,0.3), rgba(120,140,255,0.2))}
+.mini-row .cell.purple{background:linear-gradient(90deg, rgba(140,120,255,0.25), rgba(160,130,255,0.15))}
+.mini-row .cell.light{background:rgba(100,140,255,0.12)}
+
+/* 显示器底座 */
+.monitor-stand{
+  position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);
+  width:45px;height:30px;
+  background:linear-gradient(180deg, rgba(200,230,255,0.35), rgba(180,210,240,0.25));
+  border-radius:0 0 10px 10px;border:1px solid rgba(255,255,255,0.5);border-top:none;
+  backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);
+}
+.monitor-base{
+  position:absolute;bottom:-40px;left:50%;transform:translateX(-50%);
+  width:100px;height:12px;
+  background:linear-gradient(180deg, rgba(200,230,255,0.3), rgba(180,210,240,0.2));
+  border-radius:12px;border:1px solid rgba(255,255,255,0.4);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+
+/* 3D立体图标环绕 */
+.icon-3d{
+  position:absolute;width:56px;height:56px;
+  background:linear-gradient(145deg, rgba(255,255,255,0.6), rgba(200,230,255,0.35));
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-radius:16px;border:1px solid rgba(255,255,255,0.6);
+  box-shadow:0 10px 30px rgba(100,140,255,0.15), 0 4px 12px rgba(140,120,255,0.1), inset 0 1px 0 rgba(255,255,255,0.8);
+  display:flex;align-items:center;justify-content:center;font-size:24px;color:rgba(100,130,255,0.75);
+  animation:floatIcon 8s ease-in-out infinite;transform:rotateY(12deg) rotateX(6deg);transform-style:preserve-3d;
+  transition:all .5s ease;cursor:pointer;
+}
+.icon-3d:hover{transform:rotateY(0deg) rotateX(0deg) scale(1.15);box-shadow:0 15px 45px rgba(100,140,255,0.25), 0 8px 20px rgba(140,120,255,0.15);color:rgba(80,110,255,0.9)}
+.icon-3d::after{content:'';position:absolute;top:3px;left:15%;width:70%;height:10px;background:linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);border-radius:50%;filter:blur(2px)}
+.icon-doc{top:2%;left:-2%;animation-delay:0s}
+.icon-list{top:12%;right:-3%;animation-delay:1s}
+.icon-table{bottom:18%;left:-5%;animation-delay:2s}
+.icon-chart{bottom:3%;right:0%;animation-delay:0.5s}
+.icon-data{top:38%;left:-10%;animation-delay:1.5s;width:48px;height:48px;font-size:20px}
+.icon-setting{bottom:32%;right:-8%;animation-delay:2.5s;width:48px;height:48px;font-size:20px}
+.icon-file{top:55%;left:-8%;animation-delay:3s;width:44px;height:44px;font-size:18px}
+.icon-graph{bottom:45%;right:-5%;animation-delay:1.8s;width:44px;height:44px;font-size:18px}
+@keyframes floatIcon{
+  0%,100%{transform:translateY(0) rotateY(12deg) rotateX(6deg)}
+  50%{transform:translateY(-15px) rotateY(6deg) rotateX(3deg)}
+}
+
+/* ====== 右侧：登录卡片 ====== */
+.login-right{
+  flex:0 0 45%;display:flex;align-items:center;justify-content:flex-start;
+  position:relative;z-index:2;padding:40px 60px;
+}
+.auth-card{
+  width:420px;max-width:100%;
+  background:rgba(255,255,255,0.65);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);
+  border-radius:32px;padding:56px 44px;
+  border:1px solid rgba(255,255,255,0.8);
+  box-shadow:0 40px 100px rgba(60,100,200,0.12), 0 15px 40px rgba(100,120,200,0.08), inset 0 1px 0 rgba(255,255,255,0.9);
+  position:relative;overflow:hidden;
+}
+.auth-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;bottom:0;border-radius:32px;
+  background:linear-gradient(135deg, rgba(255,255,255,0.5) 0%, transparent 40%, rgba(200,220,255,0.15) 100%);
+  pointer-events:none;
+}
+.auth-card::after{
+  content:'';position:absolute;top:-50%;right:-50%;width:100%;height:100%;
+  background:radial-gradient(ellipse, rgba(100,160,255,0.05) 0%, transparent 70%);
+  pointer-events:none;
+}
+
+/* 流光灯效标题 */
+.auth-card .logo{
+  text-align:center;margin-bottom:40px;position:relative;
+}
+.logo-icon{
+  width:72px;height:72px;margin:0 auto 16px;
+  background:linear-gradient(135deg, rgba(100,160,255,0.2), rgba(140,120,255,0.15));
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-radius:20px;border:1px solid rgba(255,255,255,0.6);
+  display:flex;align-items:center;justify-content:center;font-size:32px;color:rgba(100,140,255,0.7);
+  box-shadow:0 10px 30px rgba(100,140,255,0.15);animation:logoFloat 6s ease-in-out infinite;
+}
+@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.auth-card .logo h2{
+  font-size:30px;font-weight:800;
+  background:linear-gradient(90deg, #4a7cf7, #7c6af7, #9b6af7, #4a7cf7, #7c6af7);
+  background-size:400% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:flowLight 3.5s linear infinite;letter-spacing:3px;position:relative;
+}
+.auth-card .logo h2::after{
+  content:attr(data-text);position:absolute;top:0;left:0;z-index:-1;
+  background:linear-gradient(90deg, #4a7cf7, #7c6af7, #9b6af7);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:blur(8px);opacity:0.4;
+}
+@keyframes flowLight{0%{background-position:0% 50%}100%{background-position:400% 50%}}
+.auth-card .logo p{color:rgba(100,120,180,0.5);font-size:13px;margin-top:8px;letter-spacing:2px;font-weight:400}
+
+/* 登录表单 */
+.auth-card .form-control{
+  border-radius:16px;padding:16px 20px;border:2px solid rgba(200,220,245,0.6);font-size:15px;
+  transition:all .3s;background:rgba(255,255,255,0.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.auth-card .form-control:focus{
+  border-color:rgba(100,160,255,0.5);box-shadow:0 0 0 5px rgba(100,160,255,0.08), 0 8px 25px rgba(100,160,255,0.12);
+  background:rgba(255,255,255,0.9);outline:none;
+}
+.auth-card .btn-primary{
+  width:100%;padding:16px;border-radius:16px;
+  background:linear-gradient(135deg, #5b8cff, #7c6af7, #8b5cf6);background-size:200% 100%;
+  border:none;color:#fff;font-size:16px;font-weight:600;transition:all .3s;cursor:pointer;
+  position:relative;overflow:hidden;animation:btnGradient 3s ease infinite;
+}
+@keyframes btnGradient{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.auth-card .btn-primary:hover{transform:translateY(-3px);box-shadow:0 15px 40px rgba(100,140,255,0.35)}
+.auth-card .btn-primary::after{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+  transform:rotate(45deg) translateX(-100%);animation:btnShine 3s infinite;
+}
+@keyframes btnShine{0%,100%{transform:rotate(45deg) translateX(-100%)}50%{transform:rotate(45deg) translateX(100%)}}
+.auth-card .switch-link{color:#5b8cff;cursor:pointer;font-size:14px}
+.auth-card .switch-link:hover{text-decoration:underline}
+/* 主界面布局 */
+.app-header{background:#fff;border-bottom:1px solid #eef2f7;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.04)}
+.header-inner{max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.header-inner .brand{font-size:20px;font-weight:700;color:#1a1a2e;text-decoration:none}
+.header-inner .brand i{color:#ff7a3a;margin-right:8px}
+.header-inner .nav-links{display:flex;align-items:center;gap:20px}
+.header-inner .nav-links a{text-decoration:none;color:#666;font-size:14px;padding:6px 12px;border-radius:8px;transition:all .3s;cursor:pointer}
+.header-inner .nav-links a:hover,.header-inner .nav-links a.active{background:#f0f4ff;color:#ff7a3a}
+.header-inner .user-badge{display:flex;align-items:center;gap:8px;background:#f8f9ff;padding:6px 14px 6px 10px;border-radius:20px;font-size:13px;color:#555;cursor:pointer}
+.header-inner .user-badge .avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ff7a3a,#ff5e62);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.main-container{max-width:1200px;margin:0 auto;padding:24px 20px;min-height:calc(100vh - 120px)}
+.page-section{display:none}
+.page-section.active{display:block}
+/* 报刊卡片 */
+.paper-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+.paper-card{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #eef2f7;transition:all .3s;cursor:pointer}
+.paper-card:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,0.08)}
+.paper-card .cover{height:140px;background:linear-gradient(135deg,#fef3e8,#ffe8f0,#fff0e8);display:flex;align-items:center;justify-content:center;font-size:40px;color:#ff7a3a;position:relative}
+.paper-card .cover .tag{position:absolute;top:10px;right:10px;font-size:11px;padding:2px 10px;border-radius:20px;background:#ff7a3a;color:#fff}
+.paper-card .info{padding:16px}
+.paper-card .info h6{font-size:15px;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.paper-card .info .meta{font-size:12px;color:#999;margin-bottom:8px}
+.paper-card .info .price{font-size:18px;font-weight:700;color:#e74c3c}
+.paper-card .info .price small{font-size:12px;font-weight:400;color:#999;text-decoration:line-through;margin-left:6px}
+/* 详情页 */
+.detail-cover{width:100%;height:220px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:60px}
+.detail-info h4{font-weight:700;margin-bottom:8px}
+.detail-info .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.detail-info .meta-item{background:#f8f9ff;padding:12px;border-radius:10px;font-size:13px}
+.detail-info .meta-item .label{color:#999;font-size:12px}
+.detail-info .meta-item .value{font-weight:600;color:#333;margin-top:2px}
+/* 购物车 */
+.cart-item{display:flex;align-items:center;gap:16px;background:#fff;padding:16px;border-radius:12px;border:1px solid #eef2f7;margin-bottom:12px}
+.cart-item .ci-icon{width:50px;height:50px;border-radius:12px;background:linear-gradient(135deg,#fef3e8,#ffe8f0,#fff0e8);display:flex;align-items:center;justify-content:center;font-size:22px;color:#ff7a3a;flex-shrink:0}
+.cart-item .ci-info{flex:1}
+.cart-item .ci-info h6{margin:0;font-size:15px}
+.cart-item .ci-info small{color:#999}
+.cart-item .ci-price{font-size:16px;font-weight:700;color:#e74c3c}
+.cart-item .ci-actions{display:flex;align-items:center;gap:10px}
+.cart-item .ci-actions input{width:50px;text-align:center;border:1px solid #ddd;border-radius:6px;padding:4px}
+/* 订单 */
+.order-card{background:#fff;border-radius:12px;border:1px solid #eef2f7;margin-bottom:16px;overflow:hidden}
+.order-card .order-header{padding:12px 16px;background:#f8f9ff;display:flex;justify-content:space-between;align-items:center;font-size:13px;border-bottom:1px solid #eef2f7}
+.order-card .order-body{padding:16px}
+.order-card .order-footer{padding:12px 16px;border-top:1px solid #eef2f7;display:flex;justify-content:space-between;align-items:center}
+/* 筛选栏 */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+.filter-bar .form-select,.filter-bar .form-control{width:auto;min-width:120px;border-radius:10px;border:2px solid #e8edf5;font-size:14px}
+.filter-bar .search-box{display:flex;gap:6px;flex:1;min-width:200px}
+.filter-bar .search-box input{flex:1}
+/* 响应式 */
+@media(max-width:768px){
+  .header-inner .nav-links{gap:8px}
+  .header-inner .nav-links a{font-size:12px;padding:4px 8px}
+  .paper-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  .cart-item{flex-wrap:wrap}
+}
+.badge-status{padding:3px 10px;border-radius:20px;font-size:12px}
+</style>
+</head>
+<body>
+
+<!-- ====== 登录/注册页 ====== -->
+
+<div class="auth-page" id="authPage">
+  <!-- 背景光晕 -->
+  <div class="bg-glow-1"></div>
+  <div class="bg-glow-2"></div>
+  
+  <!-- 浮动粒子 -->
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  
+  <!-- 左侧：数据海报设计 -->
+  <div class="login-visual">
+    <div class="computer-model">
+      <!-- 环绕光带 -->
+      <div class="ring-light"></div>
+      
+      <!-- 显示器 -->
+      <div class="monitor">
+        <div class="monitor-glow"></div>
+        <div class="screen-content">
+          <!-- 屏幕顶部导航栏 -->
+          <div class="screen-nav">
+            <div class="nav-dot red"></div>
+            <div class="nav-dot yellow"></div>
+            <div class="nav-dot green"></div>
+            <span class="nav-title">Dashboard</span>
+          </div>
+          
+          <!-- 统计图表条 -->
+          <div class="chart-section">
+            <div class="chart-header">
+              <span class="title">订阅统计</span>
+              <span class="subtitle">2026年度</span>
+            </div>
+            <div class="chart-bar-group">
+              <div class="chart-bar"></div><div class="chart-bar"></div><div class="chart-bar"></div><div class="chart-bar"></div>
+              <div class="chart-bar"></div><div class="chart-bar"></div><div class="chart-bar"></div><div class="chart-bar"></div>
+            </div>
+          </div>
+          
+          <!-- 折线图 -->
+          <div class="line-chart">
+            <svg viewBox="0 0 200 40" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="lineGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" style="stop-color:rgba(100,160,255,0.3)" />
+                  <stop offset="100%" style="stop-color:rgba(100,160,255,0)" />
+                </linearGradient>
+              </defs>
+              <path class="area" d="M0,40 L0,30 Q25,15 50,25 T100,20 T150,10 T200,15 L200,40 Z"/>
+              <path d="M0,30 Q25,15 50,25 T100,20 T150,10 T200,15"/>
+            </svg>
+          </div>
+          
+          <!-- 迷你表格 -->
+          <div class="table-section">
+            <div class="table-header">
+              <span class="title">订阅排行</span>
+              <span class="more">更多→</span>
+            </div>
+            <div class="mini-table">
+              <div class="mini-row"><div class="cell"></div><div class="cell blue"></div><div class="cell purple"></div></div>
+              <div class="mini-row"><div class="cell"></div><div class="cell purple"></div><div class="cell light"></div></div>
+              <div class="mini-row"><div class="cell"></div><div class="cell light"></div><div class="cell blue"></div></div>
+              <div class="mini-row"><div class="cell"></div><div class="cell blue"></div><div class="cell light"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 底座 -->
+      <div class="monitor-stand"></div>
+      <div class="monitor-base"></div>
+      
+      <!-- 3D立体图标环绕 -->
+      <div class="icon-3d icon-doc"><i class="fas fa-file-alt"></i></div>
+      <div class="icon-3d icon-list"><i class="fas fa-list-ul"></i></div>
+      <div class="icon-3d icon-table"><i class="fas fa-table"></i></div>
+      <div class="icon-3d icon-chart"><i class="fas fa-chart-line"></i></div>
+      <div class="icon-3d icon-data"><i class="fas fa-database"></i></div>
+      <div class="icon-3d icon-setting"><i class="fas fa-cog"></i></div>
+      <div class="icon-3d icon-file"><i class="fas fa-file-csv"></i></div>
+      <div class="icon-3d icon-graph"><i class="fas fa-chart-pie"></i></div>
+    </div>
+  </div>
+  
+  <!-- 右侧：登录卡片 -->
+  <div class="login-right">
+    <div class="auth-card">
+      <div class="logo">
+        <div class="logo-icon"><i class="fas fa-newspaper"></i></div>
+        <h2 data-text="报刊订阅">报刊订阅</h2>
+        <p>用户端 · 在线订阅平台</p>
+      </div>
+      <div id="loginForm">
+        <div class="mb-3"><label class="form-label fw-medium">手机号 / 用户名</label><input class="form-control" id="loginAccount" placeholder="请输入手机号或用户名"></div>
+        <div class="mb-3"><label class="form-label fw-medium">密码</label><input type="password" class="form-control" id="loginPass" placeholder="请输入密码" onkeydown="if(event.key==='Enter') doUserLogin()"></div>
+        <div id="loginErr" class="text-danger mb-2" style="display:none;font-size:13px"></div>
+        <button class="btn btn-primary mb-3" onclick="doUserLogin()">登 录</button>
+        <div class="text-center"><span class="switch-link" onclick="showRegister()">没有账号？立即注册</span></div>
+        <div class="text-center mt-2"><span class="switch-link" style="font-size:12px;color:#999" onclick="location.href='/'">← 管理员入口</span></div>
+      </div>
+      <div id="registerForm" style="display:none">
+        <div class="mb-3"><label class="form-label fw-medium">手机号</label><input class="form-control" id="regPhone" placeholder="请输入手机号"></div>
+        <div class="mb-3"><label class="form-label fw-medium">昵称（选填）</label><input class="form-control" id="regName" placeholder="给自己起个名字"></div>
+        <div class="mb-3"><label class="form-label fw-medium">密码</label><input type="password" class="form-control" id="regPass" placeholder="设置登录密码" minlength="6"></div>
+        <div class="mb-3"><label class="form-label fw-medium">确认密码</label><input type="password" class="form-control" id="regPass2" placeholder="再次输入密码"></div>
+        <div id="regErr" class="text-danger mb-2" style="display:none;font-size:13px"></div>
+        <button class="btn btn-primary mb-3" onclick="doUserRegister()">注 册</button>
+        <div class="text-center"><span class="switch-link" onclick="showLogin()">已有账号？立即登录</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div id="appMain" style="display:none">
+  <!-- 顶部导航 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="brand" onclick="switchPage('home')"><i class="fas fa-newspaper"></i>报刊订阅</a>
+      <div class="nav-links">
+        <a class="active" onclick="switchPage('home')">首页</a>
+        <a onclick="switchPage('cart')"><i class="fas fa-shopping-cart"></i> 购物车 <span id="cartBadge" class="badge bg-danger" style="display:none;font-size:10px">0</span></a>
+        <a onclick="switchPage('orders')">我的订单</a>
+        <a onclick="switchPage('announcements')"><i class="fas fa-bullhorn"></i> 公告</a>
+        <a onclick="switchPage('profile')">个人中心</a>
+      </div>
+      <div class="user-badge" onclick="switchPage('profile')">
+        <div class="avatar" id="userAvatar">用</div>
+        <span id="userNameDisplay">用户</span>
+        <i class="fas fa-chevron-down" style="font-size:10px;color:#ccc"></i>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <!-- 首页 - 报刊列表 -->
+    <div class="page-section active" id="pageHome">
+      <div class="filter-bar">
+        <select class="form-select" id="filterCategory" onchange="loadPapers()">
+          <option value="">全部分类</option>
+          <option value="日报">日报</option>
+          <option value="周刊">周刊</option>
+          <option value="月刊">月刊</option>
+          <option value="双月刊">双月刊</option>
+          <option value="季刊">季刊</option>
+        </select>
+        <select class="form-select" id="filterSort" onchange="loadPapers()">
+          <option value="">推荐排序</option>
+          <option value="price_asc">价格从低到高</option>
+          <option value="price_desc">价格从高到低</option>
+        </select>
+        <div class="search-box">
+          <input class="form-control" id="searchKeyword" placeholder="搜索报刊名称..." onkeydown="if(event.key==='Enter') loadPapers()">
+          <button class="btn btn-primary" onclick="loadPapers()"><i class="fas fa-search"></i></button>
+        </div>
+      </div>
+      <div class="paper-grid" id="paperGrid"></div>
+    </div>
+
+    <!-- 购物车 -->
+    <div class="page-section" id="pageCart">
+      <h5 class="mb-4"><i class="fas fa-shopping-cart me-2"></i>购物车</h5>
+      <div id="cartItems"></div>
+      <div class="d-flex justify-content-between align-items-center mt-3 p-3 bg-white rounded-3 border">
+        <div><strong>合计：</strong><span id="cartTotal" class="fs-5 fw-bold text-danger">¥0.00</span></div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-danger btn-sm" onclick="clearCart()">清空</button>
+          <button class="btn btn-primary" onclick="checkoutCart()">去结算</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 订单列表 -->
+    <div class="page-section" id="pageOrders">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5><i class="fas fa-file-invoice me-2"></i>我的订单</h5>
+        <button class="btn btn-outline-primary btn-sm" onclick="loadOrders()"><i class="fas fa-sync"></i> 刷新</button>
+      </div>
+      <div id="orderList"></div>
+    </div>
+
+    <!-- 个人中心 -->
+    <div class="page-section" id="pageAnnouncements">
+      <h5 class="mb-4"><i class="fas fa-bullhorn me-2"></i>系统公告</h5>
+      <div id="announcementList"></div>
+    </div>
+
+    <div class="page-section" id="pageProfile">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card border-0 rounded-4 shadow-sm">
+            <div class="card-body text-center p-4">
+              <div class="avatar mx-auto mb-3" style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#ff7a3a,#ff5e62);display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:600" id="profileAvatar">用</div>
+              <h5 id="profileName">用户</h5>
+              <p class="text-muted small" id="profilePhone"></p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-8">
+          <div class="card border-0 rounded-4 shadow-sm mb-3">
+            <div class="card-header bg-white border-0 rounded-4 pt-3 pb-0 px-4"><h6 class="fw-bold">个人信息</h6></div>
+            <div class="card-body p-4 pt-2">
+              <div class="mb-3"><label class="form-label small">用户名</label><input class="form-control" id="editName"></div>
+              <div class="mb-3"><label class="form-label small">邮箱</label><input class="form-control" id="editEmail"></div>
+              <button class="btn btn-primary btn-sm" onclick="saveProfile()">保存修改</button>
+            </div>
+          </div>
+          <div class="card border-0 rounded-4 shadow-sm">
+            <div class="card-header bg-white border-0 rounded-4 pt-3 pb-0 px-4"><h6 class="fw-bold">安全设置</h6></div>
+            <div class="card-body p-4 pt-2">
+              <div class="mb-3"><label class="form-label small">原密码</label><input type="password" class="form-control" id="oldPwd"></div>
+              <div class="mb-3"><label class="form-label small">新密码</label><input type="password" class="form-control" id="newPwd"></div>
+              <button class="btn btn-warning btn-sm me-2" onclick="changePwd()">修改密码</button>
+              <button class="btn btn-outline-danger btn-sm" onclick="doUserLogout()">退出登录</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let USER_TOKEN = "", USER = {};
+const API = "/api/user";
+
+async function api(method, url, body) {
+  const opts = { method, headers: { "Authorization": "Bearer " + USER_TOKEN, "Content-Type": "application/json" } };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(url, opts);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || "请求失败");
+  return data;
+}
+
+function $(id) { return document.getElementById(id); }
+
+/* ====== 登录/注册 ====== */
+function showRegister() { $("loginForm").style.display = "none"; $("registerForm").style.display = "block"; $("regErr").style.display = "none"; }
+function showLogin() { $("registerForm").style.display = "none"; $("loginForm").style.display = "block"; $("loginErr").style.display = "none"; }
+
+async function doUserLogin() {
+  const account = $("loginAccount").value.trim(), password = $("loginPass").value.trim();
+  if (!account || !password) { $("loginErr").textContent = "请填写账号和密码"; $("loginErr").style.display = "block"; return; }
+  try {
+    const r = await fetch("/api/user/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ account, password })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error);
+    USER_TOKEN = data.token; USER = data.user;
+    $("authPage").style.display = "none"; $("appMain").style.display = "block";
+    $("userNameDisplay").textContent = USER.username;
+    $("userAvatar").textContent = USER.username.charAt(0);
+    loadPapers(); loadCartBadge();
+  } catch (e) { $("loginErr").textContent = e.message; $("loginErr").style.display = "block"; }
+}
+
+async function doUserRegister() {
+  const phone = $("regPhone").value.trim(), name = $("regName").value.trim();
+  const pass = $("regPass").value, pass2 = $("regPass2").value;
+  if (!phone || !pass) { $("regErr").textContent = "手机号和密码必填"; $("regErr").style.display = "block"; return; }
+  if (pass !== pass2) { $("regErr").textContent = "两次密码不一致"; $("regErr").style.display = "block"; return; }
+  if (pass.length < 6) { $("regErr").textContent = "密码至少6位"; $("regErr").style.display = "block"; return; }
+  try {
+    await api("POST", API + "/register", { phone, password: pass, username: name || undefined });
+    alert("注册成功，请登录");
+    showLogin();
+    $("loginAccount").value = phone;
+  } catch (e) { $("regErr").textContent = e.message; $("regErr").style.display = "block"; }
+}
+
+/* ====== 页面切换 ====== */
+function switchPage(page) {
+  document.querySelectorAll(".page-section").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-links a").forEach(a => a.classList.remove("active"));
+  const map = { home: "pageHome", cart: "pageCart", orders: "pageOrders", announcements: "pageAnnouncements", profile: "pageProfile" };
+  $(map[page]).classList.add("active");
+  const link = document.querySelector(`.nav-links a[onclick*="${page}"]`);
+  if (link) link.classList.add("active");
+  if (page === "cart") loadCart();
+  if (page === "orders") loadOrders();
+  if (page === "profile") loadProfile();
+  if (page === "announcements") loadUserAnnouncements();
+}
+
+/* ====== 报刊浏览 ====== */
+// 根据报刊类别生成封面渐变色
+function getPaperCoverStyle(cat){
+  var m={
+    "日报":"linear-gradient(135deg,#667eea,#764ba2)",
+    "周刊":"linear-gradient(135deg,#4facfe,#00f2fe)",
+    "月刊":"linear-gradient(135deg,#43e97b,#38f9d7)",
+    "双月刊":"linear-gradient(135deg,#fa709a,#fee140)",
+    "季刊":"linear-gradient(135deg,#f093fb,#f5576c)",
+    "default":"linear-gradient(135deg,#a8edea,#fed6e3)"
+  };
+  return m[cat]||m["default"];
+}
+async function loadPapers() {
+  try {
+    const cat = $("filterCategory").value, sort = $("filterSort").value, kw = $("searchKeyword").value.trim();
+    let url = API + "/newspapers?";
+    if (cat) url += "category=" + cat + "&";
+    if (sort) url += "sort=" + sort + "&";
+    if (kw) url += "keyword=" + encodeURIComponent(kw);
+    const data = await api("GET", url);
+    if (data.length === 0) { $("paperGrid").innerHTML = '<div class="text-center text-muted py-5"><i class="fas fa-book-open" style="font-size:48px;display:block;margin-bottom:12px"></i>暂无报刊</div>'; return; }
+    $("paperGrid").innerHTML = data.map(p => {
+      var coverStyle = getPaperCoverStyle(p.category);
+      var initial = p.paper_name ? p.paper_name.charAt(0) : "刊";
+      var hasCover = p.cover_url && p.cover_url.length > 5;
+      var bgStyle = hasCover ? "url("+p.cover_url+") center/cover" : coverStyle;
+      return '<div class="paper-card" onclick="showPaperDetail('+p.paper_id+')">'+
+        '<div class="cover" style="background:'+bgStyle+'">'+
+          (hasCover ? '' : '<span style="font-size:36px;font-weight:700;color:rgba(255,255,255,0.85);text-shadow:0 2px 8px rgba(0,0,0,0.1)">'+initial+'</span>')+
+          (p.is_recommend ? '<span class="tag">推荐</span>' : '')+
+          (p.status==='presale' ? '<span class="tag" style="background:#FF9800">预售</span>' : '')+
+        '</div>'+
+        '<div class="info">'+
+          '<h6>'+p.paper_name+'</h6>'+
+          '<div class="meta">'+(p.publisher||"")+' · '+(p.category||"")+'</div>'+
+          '<div class="price">¥'+Number(p.price).toFixed(2)+(p.yearly_price ? '<small>¥'+Number(p.yearly_price).toFixed(2)+'/年</small>' : '')+'</div>'+
+        '</div></div>';
+    }).join("");
+  } catch (e) { $("paperGrid").innerHTML = '<div class="text-center text-danger py-5">加载失败</div>'; }
+}
+
+/* ====== 报刊详情（模态框） ====== */
+function showPaperDetail(id) {
+  api("GET", API + "/newspapers/" + id).then(p => {
+    var cs = getPaperCoverStyle(p.category);
+    var init = p.paper_name ? p.paper_name.charAt(0) : "刊";
+    var hasCover = p.cover_url && p.cover_url.length > 5;
+    const html = `
+      <div class="row g-4">
+        <div class="col-md-5"><div class="detail-cover" style="background:${hasCover ? "url("+p.cover_url+") center/cover" : cs};flex-direction:column;gap:4px">${hasCover ? "" : "<span style='font-size:60px;font-weight:700;color:rgba(255,255,255,0.85)'>"+init+"</span><span style='font-size:14px;color:rgba(255,255,255,0.6)'>"+(p.category||"")+"</span>"}</div></div>
+        <div class="col-md-7 detail-info">
+          <h4>${p.paper_name}</h4>
+          <p class="text-muted small">${p.description || ""}</p>
+          <div class="meta-grid">
+            <div class="meta-item"><div class="label">出版社</div><div class="value">${p.publisher || "-"}</div></div>
+            <div class="meta-item"><div class="label">类别</div><div class="value">${p.category || "-"}</div></div>
+            <div class="meta-item"><div class="label">周期</div><div class="value">${p.period || "-"}</div></div>
+            <div class="meta-item"><div class="label">单价</div><div class="value">¥${Number(p.price).toFixed(2)}</div></div>
+          </div>
+          <div class="d-flex gap-2 mt-3">
+            <select class="form-select form-select-sm" style="width:100px" id="detailMonths"><option value="3">3个月</option><option value="6">6个月</option><option value="12" selected>12个月</option></select>
+            <select class="form-select form-select-sm" style="width:80px" id="detailQty"><option value="1">1份</option><option value="2">2份</option><option value="3">3份</option></select>
+            <button class="btn btn-outline-primary btn-sm" onclick="addToCart(${p.paper_id},'${p.paper_name}',${p.price})"><i class="fas fa-cart-plus"></i> 加入购物车</button>
+            <button class="btn btn-primary btn-sm" onclick="buyNow(${p.paper_id})">立即订阅</button>
+          </div>
+        </div>
+      </div>`;
+    showModal("报刊详情", html);
+  }).catch(e => alert(e.message));
+}
+
+/* ====== 购物车 ====== */
+async function addToCart(id, name, price) {
+  const months = parseInt($("detailMonths").value) || 12;
+  const qty = parseInt($("detailQty").value) || 1;
+  try {
+    await api("POST", API + "/cart", { paper_id: id, quantity: qty, months });
+    loadCartBadge();
+    if (confirm("已加入购物车！是否前往查看？")) switchPage("cart");
+  } catch (e) { alert(e.message); }
+}
+
+async function loadCart() {
+  try {
+    const data = await api("GET", API + "/cart");
+    if (data.length === 0) { $("cartItems").innerHTML = '<div class="text-center text-muted py-5"><i class="fas fa-shopping-cart" style="font-size:48px;display:block;margin-bottom:12px"></i>购物车是空的</div>'; $("cartTotal").textContent = "¥0.00"; return; }
+    let total = 0;
+    $("cartItems").innerHTML = data.map(c => {
+      const amt = Number(c.unit_price) * (c.months || 12) * c.quantity;
+      total += amt;
+      return `<div class="cart-item">
+        <div class="ci-icon"><i class="fas fa-book"></i></div>
+        <div class="ci-info">
+          <h6>${c.paper_name}</h6>
+          <small>¥${Number(c.unit_price).toFixed(2)} × ${c.quantity}份 × ${c.months || 12}个月</small>
+        </div>
+        <div class="ci-price">¥${amt.toFixed(2)}</div>
+        <div class="ci-actions">
+          <button class="btn btn-sm btn-outline-danger" onclick="removeCartItem(${c.cart_id})"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>`;
+    }).join("");
+    $("cartTotal").textContent = "¥" + total.toFixed(2);
+  } catch (e) { $("cartItems").innerHTML = '<div class="text-center text-danger">加载失败</div>'; }
+}
+
+async function loadCartBadge() {
+  try {
+    const data = await api("GET", API + "/cart");
+    const badge = $("cartBadge");
+    if (data.length > 0) { badge.textContent = data.length; badge.style.display = "inline"; }
+    else badge.style.display = "none";
+  } catch (e) {}
+}
+
+async function removeCartItem(id) {
+  await api("DELETE", API + "/cart/" + id);
+  loadCart(); loadCartBadge();
+}
+
+async function clearCart() {
+  if (!confirm("确定清空购物车？")) return;
+  await api("DELETE", API + "/cart");
+  loadCart(); loadCartBadge();
+}
+
+async function checkoutCart() {
+  const data = await api("GET", API + "/cart");
+  if (data.length === 0) { alert("购物车是空的"); return; }
+  const items = data.map(c => ({ paper_id: c.paper_id, quantity: c.quantity, months: c.months || 12 }));
+  const addr = prompt("请输入收货地址：");
+  try {
+    const r = await api("POST", API + "/orders", { items, address: addr || "" });
+    alert("下单成功！订单号：" + r.orderNo + "\n金额：¥" + r.totalAmount.toFixed(2));
+    // 模拟支付
+    if (confirm("是否模拟支付？")) {
+      const orders = await api("GET", API + "/orders");
+      const order = orders.find(o => o.order_no === r.orderNo);
+      if (order) {
+        await api("PUT", API + "/orders/" + order.sub_id + "/pay");
+        alert("支付成功！");
+      }
+    }
+    loadCart(); loadOrders(); switchPage("orders");
+  } catch (e) { alert("下单失败：" + e.message); }
+}
+
+async function buyNow(id) {
+  const items = [{ paper_id: id, quantity: 1, months: 12 }];
+  try {
+    const r = await api("POST", API + "/orders", { items, address: prompt("请输入收货地址：") || "" });
+    alert("下单成功！订单号：" + r.orderNo);
+    if (confirm("是否模拟支付？")) {
+      const orders = await api("GET", API + "/orders");
+      const order = orders.find(o => o.order_no === r.orderNo);
+      if (order) { await api("PUT", API + "/orders/" + order.sub_id + "/pay"); alert("支付成功！"); }
+    }
+    loadOrders(); switchPage("orders");
+  } catch (e) { alert("下单失败：" + e.message); }
+}
+
+/* ====== 订单 ====== */
+async function loadOrders() {
+  try {
+    const [data, aftersales] = await Promise.all([
+      api("GET", API + "/orders"),
+      api("GET", API + "/aftersales").catch(function(){return [];})
+    ]);
+    var rejectMap = {};
+    aftersales.forEach(function(a){
+      if(a.status === "rejected" && a.handle_note){
+        rejectMap[a.sub_id] = a.handle_note;
+      }
+    });
+    data.forEach(function(o){
+      if(rejectMap[o.sub_id] && o.status === "active") o._rejectReason = rejectMap[o.sub_id];
+    });
+    if (data.length === 0) { $("orderList").innerHTML = '<div class="text-center text-muted py-5"><i class="fas fa-file-invoice" style="font-size:48px;display:block;margin-bottom:12px"></i>暂无订单</div>'; return; }
+    const statusMap = { pending_pay: "待支付", paid: "已支付", active: "进行中", expired: "已过期", cancelled: "已取消", refunding: "退款中", refunded: "已退款" };
+    $("orderList").innerHTML = data.map(o => `
+      <div class="order-card">
+        <div class="order-header">
+          <span>订单号：${o.order_no || "-"}</span>
+          <span class="badge-status bg-${o.status === 'active' || o.status === 'paid' ? 'success' : o.status === 'pending_pay' ? 'warning' : 'secondary'} text-white" style="background:${o.status === 'active' ? '#2e7d32' : o.status === 'pending_pay' ? '#e65100' : '#666'}">${statusMap[o.status] || o.status}</span>
+        </div>
+        <div class="order-body d-flex align-items-center gap-3">
+          <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#fef3e8,#ffe8f0,#fff0e8);display:flex;align-items:center;justify-content:center;font-size:18px;color:#ff7a3a"><i class="fas fa-book"></i></div>
+          <div class="flex-grow-1">
+            <div class="fw-medium">${o.paper_name}</div>
+            <small class="text-muted">${o.category || ""} · ${o.quantity}份 · ${o.months}个月</small>
+          </div>
+          <div class="fw-bold text-danger">¥${Number(o.total_amount).toFixed(2)}</div>
+        </div>
+        <div class="order-footer">
+          <small class="text-muted">${o.sub_time ? o.sub_time.substring(0, 16) : ""}</small>
+          <div class="d-flex gap-2">
+            ${o.status === 'pending_pay' ? `<button class="btn btn-sm btn-success" onclick="payOrder(${o.sub_id})">立即支付</button><button class="btn btn-sm btn-outline-danger" onclick="cancelOrder(${o.sub_id})">取消</button>` : ""}
+            ${o.status === 'active' || o.status === 'paid' ? `<button class="btn btn-sm btn-outline-info" onclick="viewDelivery(${o.sub_id})">配送进度</button><button class="btn btn-sm btn-outline-danger" onclick="requestUnsubscribe(${o.sub_id})">退订</button>` : ""}
+            ${o.status === 'refunding' ? '<span class="badge bg-warning text-white">退订审核中</span>' : ""}
+            ${o.status === 'refunded' ? '<span class="badge bg-secondary">已退款</span>' : ""}
+          </div>
+          ${o._rejectReason ? '<div class="mt-2 small text-danger"><i class="fas fa-info-circle"></i> 退订被驳回：'+o._rejectReason+'</div>' : ''}
+        </div>
+      </div>`).join("");
+  } catch (e) { $("orderList").innerHTML = '<div class="text-center text-danger">加载失败</div>'; }
+}
+
+async function payOrder(id) {
+  try { await api("PUT", API + "/orders/" + id + "/pay"); alert("支付成功！"); loadOrders(); } catch (e) { alert(e.message); }
+}
+async function cancelOrder(id) {
+  if (!confirm("确定取消此订单？")) return;
+  try { await api("PUT", API + "/orders/" + id + "/cancel"); loadOrders(); } catch (e) { alert(e.message); }
+}
+
+// 用户申请退订
+async function requestUnsubscribe(id) {
+  if (!confirm("确定要退订该订阅？退订后将按剩余期数比例退款，请等待管理员审核。")) return;
+  var reason = prompt("请填写退订原因：");
+  if(reason === null) return;
+  try {
+    var r = await api("POST", API + "/unsubscribe", { subId: id, reason: reason || "用户主动退订" });
+    alert("退订申请已提交，请等待管理员审核。");
+    loadOrders();
+  } catch(e) { alert(e.message); }
+}
+async function viewDelivery(subId) {
+  try {
+    const data = await api("GET", API + "/delivery/" + subId);
+    let html = data.length ? data.map(t => `
+      <div class="d-flex align-items-center gap-3 p-2 border-bottom">
+        <div class="text-center" style="width:60px">
+          <div style="width:12px;height:12px;border-radius:50%;background:${t.status === 'delivered' ? '#4CAF50' : t.status === 'delivering' ? '#FF9800' : '#e0e0e0'};margin:0 auto"></div>
+          <small style="font-size:11px">第${t.period_no}期</small>
+        </div>
+        <div class="flex-grow-1">
+          <div>${t.status === 'delivered' ? '已送达' : t.status === 'delivering' ? '派送中' : '待派送'}</div>
+          <small class="text-muted">${t.deliver_date || ""} ${t.dp_name ? "配送员: "+t.dp_name : ""}</small>
+        </div>
+        ${t.sign_name ? '<span class="text-success small">签收: '+t.sign_name+'</span>' : ''}
+      </div>`).join("") : '<div class="text-muted p-3 text-center">暂无配送记录</div>';
+    showModal("配送进度", '<div style="max-height:400px;overflow-y:auto">'+html+'</div>');
+  } catch (e) { alert(e.message); }
+}
+
+/* ====== 个人中心 ====== */
+async function loadProfile() {
+  try {
+    const p = await api("GET", API + "/profile");
+    $("profileName").textContent = p.username;
+    $("profilePhone").textContent = p.phone;
+    $("profileAvatar").textContent = p.username.charAt(0);
+    $("editName").value = p.username || "";
+    $("editEmail").value = p.email || "";
+  } catch (e) {}
+}
+async function saveProfile() {
+  try { await api("PUT", API + "/profile", { username: $("editName").value, email: $("editEmail").value }); alert("保存成功"); loadProfile(); } catch (e) { alert(e.message); }
+}
+async function changePwd() {
+  const old = $("oldPwd").value, pwd = $("newPwd").value;
+  if (!old || !pwd) { alert("请填写密码"); return; }
+  try { await api("PUT", API + "/password", { oldPwd: old, newPwd: pwd }); alert("密码修改成功"); $("oldPwd").value = ""; $("newPwd").value = ""; } catch (e) { alert(e.message); }
+}
+function doUserLogout() { if (!confirm("确定退出？")) return; USER_TOKEN = ""; USER = {}; $("appMain").style.display = "none"; $("authPage").style.display = "flex"; }
+
+/* ====== 通用模态框 ====== */
+function showModal(title, html) {
+  const modal = document.createElement("div");
+  modal.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.3);backdrop-filter:blur(4px)";
+  modal.innerHTML = `<div style="background:#fff;border-radius:20px;width:90%;max-width:700px;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.15)">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid #eee">
+      <h6 class="fw-bold mb-0">${title}</h6>
+      <button style="background:none;border:none;font-size:22px;cursor:pointer;color:#999" onclick="this.closest('div[style]').closest('div[style]').remove()">&times;</button>
+    </div>
+    <div style="padding:20px 24px">${html}</div>
+  </div>`;
+  modal.addEventListener("click", function(e) { if (e.target === this) this.remove(); });
+  document.body.appendChild(modal);
+}
+
+/* ====== 初始化 ====== */
+document.addEventListener("DOMContentLoaded", function() {
+  // 如果已有token尝试自动登录（简单演示）
+});
+
+
+function anntypeMap(t){var m={price_change:"调价通知",stop:"停刊通知",change:"改刊通知",holiday:"休刊通知",other:"系统公告"};return m[t]||t}
+async function loadUserAnnouncements(){
+  try{
+    var data=await api("GET","/api/user/announcements");
+    if(!data||data.length===0){
+      document.getElementById("announcementList").innerHTML="<div class='text-center text-muted py-5'><i class='fas fa-bullhorn' style='font-size:48px;display:block;margin-bottom:12px'></i>暂无公告</div>";return;
+    }
+    document.getElementById("announcementList").innerHTML=data.map(function(a){
+      var typeLabel=anntypeMap(a.ann_type);
+      var badgeCls=a.priority==="urgent"?"danger":a.priority==="high"?"warning":"secondary";
+      return "<div class='card border-0 rounded-4 shadow-sm mb-3'>"+
+        "<div class='card-body p-4'>"+
+        "<div class='d-flex justify-content-between align-items-start mb-2'>"+
+        "<h6 class='fw-bold mb-0'>"+a.title+"</h6>"+
+        "<span class='badge bg-"+badgeCls+"'>"+a.priority+"</span>"+
+        "</div>"+
+        "<p class='text-muted small mb-1'>"+typeLabel+" "+(a.publish_time?a.publish_time.substring(0,10):"")+"</p>"+
+        "<p style='white-space:pre-wrap;line-height:1.7'>"+(a.content||"")+"</p>"+
+        "</div></div>";
+    }).join("");
+  }catch(e){document.getElementById("announcementList").innerHTML="<div class='text-center text-danger'>加载失败</div>";}
+}
+</script>
+</body>
+</html>

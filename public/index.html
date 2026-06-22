@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="pragma" content="no-cache">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>报刊订阅管理系统</title>
+<link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.bootcdn.net/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#e8f2ff;overflow:hidden}
+
+/* ====== B端登录页 - 科技风设计 ====== */
+.login-page{
+  min-height:100vh;
+  display:flex;
+  position:relative;
+  overflow:hidden;
+  background: linear-gradient(135deg, #e6f0ff 0%, #dde8ff 25%, #e8e4ff 50%, #f0e8ff 75%, #f5f0ff 100%);
+}
+
+/* 背景科技网格 */
+.login-page::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  background-image:
+    linear-gradient(rgba(120,160,255,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120,160,255,0.05) 1px, transparent 1px);
+  background-size:50px 50px;
+  z-index:0;
+}
+
+/* 背景光晕 - 多层渐变 */
+.login-page::after{
+  content:'';
+  position:absolute;
+  top:-20%;left:-20%;
+  width:70%;height:90%;
+  background:radial-gradient(ellipse at 30% 40%, rgba(100,180,255,0.12) 0%, transparent 60%);
+  z-index:0;
+}
+.login-page .bg-glow-1{
+  position:absolute;
+  top:40%;left:10%;
+  width:400px;height:400px;
+  background:radial-gradient(ellipse, rgba(140,120,255,0.08) 0%, transparent 70%);
+  z-index:0;
+  animation:pulseGlow 8s ease-in-out infinite;
+}
+.login-page .bg-glow-2{
+  position:absolute;
+  bottom:10%;left:20%;
+  width:300px;height:300px;
+  background:radial-gradient(ellipse, rgba(80,160,255,0.06) 0%, transparent 70%);
+  z-index:0;
+  animation:pulseGlow 10s ease-in-out infinite reverse;
+}
+@keyframes pulseGlow{
+  0%,100%{transform:scale(1);opacity:0.5}
+  50%{transform:scale(1.2);opacity:0.8}
+}
+
+/* 浮动粒子 */
+.particle{position:absolute;border-radius:50%;animation:floatParticle 20s infinite;z-index:0;pointer-events:none}
+.particle:nth-child(1){width:6px;height:6px;top:15%;left:8%;animation-delay:0s;background:rgba(100,160,255,0.25)}
+.particle:nth-child(2){width:10px;height:10px;top:60%;left:3%;animation-delay:3s;background:rgba(180,140,255,0.18)}
+.particle:nth-child(3){width:5px;height:5px;top:30%;left:22%;animation-delay:6s;background:rgba(120,180,255,0.2)}
+.particle:nth-child(4){width:8px;height:8px;top:75%;left:12%;animation-delay:9s;background:rgba(160,130,255,0.15)}
+.particle:nth-child(5){width:4px;height:4px;top:45%;left:18%;animation-delay:12s;background:rgba(90,170,255,0.22)}
+.particle:nth-child(6){width:7px;height:7px;top:25%;left:15%;animation-delay:4s;background:rgba(170,120,255,0.16)}
+.particle:nth-child(7){width:5px;height:5px;top:85%;left:20%;animation-delay:7s;background:rgba(110,160,255,0.2)}
+@keyframes floatParticle{
+  0%,100%{transform:translateY(0) translateX(0) scale(1);opacity:0.4}
+  25%{transform:translateY(-30px) translateX(10px) scale(1.2);opacity:0.7}
+  50%{transform:translateY(-50px) translateX(-5px) scale(1.5);opacity:0.9}
+  75%{transform:translateY(-20px) translateX(15px) scale(1.1);opacity:0.6}
+}
+
+/* ====== 左侧：数据海报设计 ====== */
+.login-visual{
+  flex:0 0 55%;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  position:relative;
+  z-index:1;
+  padding:40px 20px;
+}
+
+/* 3D电脑模型容器 */
+.computer-model{
+  position:relative;
+  width:580px;
+  height:450px;
+  perspective:1200px;
+  transform:rotateY(-8deg) rotateX(3deg);
+  transform-style:preserve-3d;
+}
+
+/* 环绕光带 */
+.ring-light{
+  position:absolute;
+  top:50%;left:50%;
+  width:500px;height:500px;
+  transform:translate(-50%,-50%) rotateX(70deg);
+  border-radius:50%;
+  border:2px solid rgba(100,160,255,0.15);
+  animation:ringRotate 20s linear infinite;
+  z-index:-1;
+}
+.ring-light::before{
+  content:'';
+  position:absolute;
+  top:-2px;left:30%;
+  width:40%;height:4px;
+  background:linear-gradient(90deg, transparent, rgba(100,180,255,0.4), rgba(160,130,255,0.3), transparent);
+  border-radius:2px;
+}
+@keyframes ringRotate{
+  0%{transform:translate(-50%,-50%) rotateX(70deg) rotateZ(0deg)}
+  100%{transform:translate(-50%,-50%) rotateX(70deg) rotateZ(360deg)}
+}
+
+/* 显示器 - 亚克力磨砂玻璃质感 */
+.monitor{
+  position:absolute;
+  width:420px;height:300px;
+  left:80px;top:15px;
+  background:linear-gradient(145deg, rgba(200,230,255,0.3), rgba(220,210,255,0.2), rgba(230,220,255,0.25));
+  border-radius:22px;
+  border:1.5px solid rgba(255,255,255,0.7);
+  backdrop-filter:blur(30px);
+  -webkit-backdrop-filter:blur(30px);
+  box-shadow:
+    0 25px 80px rgba(100,140,255,0.18),
+    0 10px 30px rgba(140,120,255,0.1),
+    inset 0 1px 0 rgba(255,255,255,0.8),
+    inset 0 -1px 0 rgba(255,255,255,0.3);
+  transform:rotateY(3deg);
+  transform-style:preserve-3d;
+  overflow:hidden;
+  position:relative;
+}
+.monitor::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  background:linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%);
+  pointer-events:none;
+}
+
+/* 屏幕边框高光 */
+.monitor-glow{
+  position:absolute;
+  top:3px;left:3px;right:3px;bottom:3px;
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,0.4);
+  pointer-events:none;
+  animation:glowPulse 4s ease-in-out infinite;
+}
+@keyframes glowPulse{
+  0%,100%{opacity:0.3}
+  50%{opacity:0.6}
+}
+
+/* 屏幕内容 - 统计图表和表格 */
+.screen-content{
+  position:absolute;
+  top:16px;left:16px;right:16px;bottom:16px;
+  background:rgba(255,255,255,0.6);
+  backdrop-filter:blur(15px);
+  -webkit-backdrop-filter:blur(15px);
+  border-radius:16px;
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+/* 屏幕顶部导航栏 */
+.screen-nav{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding-bottom:8px;
+  border-bottom:1px solid rgba(100,140,255,0.08);
+}
+.nav-dot{width:8px;height:8px;border-radius:50%}
+.nav-dot.red{background:rgba(255,100,100,0.6)}
+.nav-dot.yellow{background:rgba(255,200,100,0.6)}
+.nav-dot.green{background:rgba(100,200,100,0.6)}
+.nav-title{font-size:10px;color:rgba(100,130,255,0.4);margin-left:12px;font-weight:500}
+
+/* 迷你统计图条 */
+.chart-section{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.chart-header{
+  display:flex;align-items:center;justify-content:space-between;
+}
+.chart-header .title{font-size:11px;color:rgba(100,130,255,0.6);font-weight:600}
+.chart-header .subtitle{font-size:9px;color:rgba(100,130,255,0.3)}
+.chart-bar-group{display:flex;align-items:flex-end;gap:5px;height:65px;padding:0 5px}
+.chart-bar{
+  flex:1;
+  border-radius:5px 5px 0 0;
+  min-height:10px;
+  background:linear-gradient(180deg, rgba(100,160,255,0.8), rgba(140,120,255,0.5));
+  animation:barGrow 1.5s ease-out;
+  transform-origin:bottom;
+  position:relative;
+}
+.chart-bar::after{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:30%;
+  background:linear-gradient(180deg, rgba(255,255,255,0.4), transparent);
+  border-radius:5px 5px 0 0;
+}
+.chart-bar:nth-child(1){height:38px;animation-delay:0s}
+.chart-bar:nth-child(2){height:56px;animation-delay:0.1s}
+.chart-bar:nth-child(3){height:30px;animation-delay:0.2s}
+.chart-bar:nth-child(4){height:65px;animation-delay:0.3s}
+.chart-bar:nth-child(5){height:45px;animation-delay:0.4s}
+.chart-bar:nth-child(6){height:52px;animation-delay:0.5s}
+.chart-bar:nth-child(7){height:32px;animation-delay:0.6s}
+.chart-bar:nth-child(8){height:48px;animation-delay:0.7s}
+@keyframes barGrow{
+  from{transform:scaleY(0);opacity:0}
+  to{transform:scaleY(1);opacity:1}
+}
+
+/* 折线图 */
+.line-chart{height:45px;position:relative;margin:4px 0}
+.line-chart svg{width:100%;height:100%}
+.line-chart path{
+  stroke:rgba(100,160,255,0.7);
+  stroke-width:2.5;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  stroke-dasharray:200;
+  stroke-dashoffset:200;
+  animation:drawLine 2s ease-out forwards;
+}
+.line-chart .area{
+  fill:url(#lineGradient);
+  opacity:0.3;
+}
+@keyframes drawLine{
+  to{stroke-dashoffset:0}
+}
+
+/* 迷你表格 */
+.table-section{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.table-header{
+  display:flex;align-items:center;justify-content:space-between;
+}
+.table-header .title{font-size:11px;color:rgba(100,130,255,0.6);font-weight:600}
+.table-header .more{font-size:9px;color:rgba(100,130,255,0.3);cursor:pointer}
+.mini-table{display:flex;flex-direction:column;gap:4px}
+.mini-row{display:flex;gap:5px;align-items:center}
+.mini-row .cell{height:9px;border-radius:4px;flex:1}
+.mini-row .cell:first-child{flex:0 0 35px;background:rgba(100,140,255,0.1)}
+.mini-row .cell.blue{background:linear-gradient(90deg, rgba(100,160,255,0.3), rgba(120,140,255,0.2))}
+.mini-row .cell.purple{background:linear-gradient(90deg, rgba(140,120,255,0.25), rgba(160,130,255,0.15))}
+.mini-row .cell.light{background:rgba(100,140,255,0.12)}
+
+/* 显示器底座 */
+.monitor-stand{
+  position:absolute;
+  bottom:-30px;left:50%;
+  transform:translateX(-50%);
+  width:45px;height:30px;
+  background:linear-gradient(180deg, rgba(200,230,255,0.35), rgba(180,210,240,0.25));
+  border-radius:0 0 10px 10px;
+  border:1px solid rgba(255,255,255,0.5);
+  border-top:none;
+  backdrop-filter:blur(15px);
+  -webkit-backdrop-filter:blur(15px);
+}
+.monitor-base{
+  position:absolute;
+  bottom:-40px;left:50%;
+  transform:translateX(-50%);
+  width:100px;height:12px;
+  background:linear-gradient(180deg, rgba(200,230,255,0.3), rgba(180,210,240,0.2));
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,0.4);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+
+/* 3D立体图标环绕 */
+.icon-3d{
+  position:absolute;
+  width:56px;height:56px;
+  background:linear-gradient(145deg, rgba(255,255,255,0.6), rgba(200,230,255,0.35));
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,0.6);
+  box-shadow:
+    0 10px 30px rgba(100,140,255,0.15),
+    0 4px 12px rgba(140,120,255,0.1),
+    inset 0 1px 0 rgba(255,255,255,0.8);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:24px;
+  color:rgba(100,130,255,0.75);
+  animation:floatIcon 8s ease-in-out infinite;
+  transform:rotateY(12deg) rotateX(6deg);
+  transform-style:preserve-3d;
+  transition:all .5s ease;
+  cursor:pointer;
+}
+.icon-3d:hover{
+  transform:rotateY(0deg) rotateX(0deg) scale(1.15);
+  box-shadow:
+    0 15px 45px rgba(100,140,255,0.25),
+    0 8px 20px rgba(140,120,255,0.15);
+  color:rgba(80,110,255,0.9);
+}
+.icon-3d::after{
+  content:'';
+  position:absolute;
+  top:3px;left:15%;width:70%;height:10px;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+  border-radius:50%;
+  filter:blur(2px);
+}
+.icon-doc{top:2%;left:-2%;animation-delay:0s}
+.icon-list{top:12%;right:-3%;animation-delay:1s}
+.icon-table{bottom:18%;left:-5%;animation-delay:2s}
+.icon-chart{bottom:3%;right:0%;animation-delay:0.5s}
+.icon-data{top:38%;left:-10%;animation-delay:1.5s;width:48px;height:48px;font-size:20px}
+.icon-setting{bottom:32%;right:-8%;animation-delay:2.5s;width:48px;height:48px;font-size:20px}
+.icon-file{top:55%;left:-8%;animation-delay:3s;width:44px;height:44px;font-size:18px}
+.icon-graph{bottom:45%;right:-5%;animation-delay:1.8s;width:44px;height:44px;font-size:18px}
+@keyframes floatIcon{
+  0%,100%{transform:translateY(0) rotateY(12deg) rotateX(6deg)}
+  50%{transform:translateY(-15px) rotateY(6deg) rotateX(3deg)}
+}
+
+/* ====== 右侧：登录卡片 ====== */
+.login-right{
+  flex:0 0 45%;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  position:relative;
+  z-index:2;
+  padding:40px 60px;
+}
+.login-card{
+  width:420px;
+  max-width:100%;
+  background:rgba(255,255,255,0.65);
+  backdrop-filter:blur(40px);
+  -webkit-backdrop-filter:blur(40px);
+  border-radius:32px;
+  padding:56px 44px;
+  border:1px solid rgba(255,255,255,0.8);
+  box-shadow:
+    0 40px 100px rgba(60,100,200,0.12),
+    0 15px 40px rgba(100,120,200,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.9);
+  position:relative;
+  overflow:hidden;
+}
+.login-card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  border-radius:32px;
+  background:linear-gradient(135deg, rgba(255,255,255,0.5) 0%, transparent 40%, rgba(200,220,255,0.15) 100%);
+  pointer-events:none;
+}
+.login-card::after{
+  content:'';
+  position:absolute;
+  top:-50%;right:-50%;
+  width:100%;height:100%;
+  background:radial-gradient(ellipse, rgba(100,160,255,0.05) 0%, transparent 70%);
+  pointer-events:none;
+}
+
+/* 流光灯效标题 */
+.logo{
+  text-align:center;
+  margin-bottom:40px;
+  position:relative;
+}
+.logo-icon{
+  width:72px;height:72px;
+  margin:0 auto 16px;
+  background:linear-gradient(135deg, rgba(100,160,255,0.2), rgba(140,120,255,0.15));
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,0.6);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:32px;
+  color:rgba(100,140,255,0.7);
+  box-shadow:0 10px 30px rgba(100,140,255,0.15);
+  animation:logoFloat 6s ease-in-out infinite;
+}
+@keyframes logoFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-8px)}
+}
+.logo h2{
+  font-size:30px;
+  font-weight:800;
+  background:linear-gradient(90deg, #4a7cf7, #7c6af7, #9b6af7, #4a7cf7, #7c6af7);
+  background-size:400% 100%;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:flowLight 3.5s linear infinite;
+  letter-spacing:3px;
+  position:relative;
+}
+.logo h2::after{
+  content:attr(data-text);
+  position:absolute;
+  top:0;left:0;
+  z-index:-1;
+  background:linear-gradient(90deg, #4a7cf7, #7c6af7, #9b6af7);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  filter:blur(8px);
+  opacity:0.4;
+}
+@keyframes flowLight{
+  0%{background-position:0% 50%}
+  100%{background-position:400% 50%}
+}
+.logo p{
+  color:rgba(100,120,180,0.5);
+  font-size:13px;
+  margin-top:8px;
+  letter-spacing:2px;
+  font-weight:400;
+}
+
+/* 登录表单 */
+.login-card .form-control{
+  border-radius:16px;
+  padding:16px 20px;
+  border:2px solid rgba(200,220,245,0.6);
+  font-size:15px;
+  transition:all .3s;
+  background:rgba(255,255,255,0.6);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+.login-card .form-control:focus{
+  border-color:rgba(100,160,255,0.5);
+  box-shadow:0 0 0 5px rgba(100,160,255,0.08), 0 8px 25px rgba(100,160,255,0.12);
+  background:rgba(255,255,255,0.9);
+  outline:none;
+}
+.login-card .input-group-text{
+  background:rgba(255,255,255,0.4);
+  border:2px solid rgba(200,220,245,0.6);
+  border-right:none;
+  color:rgba(100,140,255,0.5);
+  border-radius:16px 0 0 16px;
+  padding:0 16px;
+}
+.login-card .btn-login{
+  width:100%;
+  padding:16px;
+  border-radius:16px;
+  background:linear-gradient(135deg, #5b8cff, #7c6af7, #8b5cf6);
+  background-size:200% 100%;
+  border:none;
+  color:#fff;
+  font-size:16px;
+  font-weight:600;
+  transition:all .3s;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  animation:btnGradient 3s ease infinite;
+}
+@keyframes btnGradient{
+  0%,100%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+}
+.login-card .btn-login:hover{
+  transform:translateY(-3px);
+  box-shadow:0 15px 40px rgba(100,140,255,0.35);
+}
+.login-card .btn-login::after{
+  content:'';
+  position:absolute;
+  top:-50%;left:-50%;
+  width:200%;height:200%;
+  background:linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+  transform:rotate(45deg) translateX(-100%);
+  animation:btnShine 3s infinite;
+}
+@keyframes btnShine{
+  0%,100%{transform:rotate(45deg) translateX(-100%)}
+  50%{transform:rotate(45deg) translateX(100%)}
+}
+
+/* ====== 主界面样式（保持不变） ====== */
+.app-container{display:none;height:100vh;overflow:hidden}
+.sidebar{width:260px;background:#1a1a2e;color:#fff;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:all .3s;overflow-y:auto}
+.sidebar-brand{padding:20px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.1)}
+.sidebar-brand h3{font-size:18px;font-weight:600}
+.sidebar-brand h3 i{margin-right:8px;color:#667eea}
+.sidebar-brand small{color:#8899aa;font-size:12px}
+.sidebar-menu{padding:16px 0}
+.sidebar-menu .menu-item{display:flex;align-items:center;padding:12px 24px;color:#a0a8c0;text-decoration:none;cursor:pointer;transition:all .3s;border-left:3px solid transparent;font-size:14px}
+.sidebar-menu .menu-item:hover{background:rgba(255,255,255,0.05);color:#fff}
+.sidebar-menu .menu-item.active{background:rgba(102,126,234,0.15);color:#667eea;border-left-color:#667eea}
+.sidebar-menu .menu-item i{width:24px;margin-right:12px;font-size:16px}
+.sidebar-menu .menu-label{padding:8px 24px 4px;font-size:11px;color:#556;text-transform:uppercase;letter-spacing:1px}
+.main-content{margin-left:260px;padding:20px 30px;height:calc(100vh - 0px);overflow-y:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 0;margin-bottom:24px}
+.topbar h4{font-size:22px;font-weight:700;color:#1a1a2e;margin:0}
+.topbar .user-info{display:flex;align-items:center;gap:12px;background:white;padding:8px 16px 8px 20px;border-radius:50px;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.topbar .user-info .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:white;font-size:14px;font-weight:600}
+.topbar .user-info .role-badge{font-size:11px;padding:2px 10px;border-radius:50px;background:#e8f4fd;color:#2196F3}
+.topbar .btn-logout{border:none;background:none;color:#999;cursor:pointer;font-size:18px;transition:color .3s}
+.topbar .btn-logout:hover{color:#e74c3c}
+.page{display:none}
+.page.active{display:block;height:auto;min-height:calc(100vh - 100px)}
+.stat-card{background:white;border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,0.06);transition:all .3s}
+.stat-card:hover{transform:translateY(-4px);box-shadow:0 8px 30px rgba(0,0,0,0.1)}
+.stat-card .stat-icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:16px}
+.stat-card .stat-number{font-size:32px;font-weight:700;color:#1a1a2e}
+.stat-card .stat-label{font-size:14px;color:#888;margin-top:4px}
+.content-card{background:white;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.06);overflow:hidden}
+.content-card .card-header{padding:20px 24px;border-bottom:1px solid #f0f0f5;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.content-card .card-header h5{font-size:16px;font-weight:600;margin:0}
+.content-card .card-body{padding:24px}
+.table th{font-weight:600;color:#555;font-size:13px;border-top:none;background:#f8f9fc}
+.table td{font-size:14px;vertical-align:middle}
+.form-control,.form-select{border-radius:10px;border:2px solid #e8e8ef;padding:8px 14px;font-size:14px}
+.form-control:focus,.form-select:focus{border-color:#667eea;box-shadow:0 0 0 3px rgba(102,126,234,0.12)}
+.modal-content{border-radius:16px;border:none}
+.modal-header{border-bottom:1px solid #f0f0f5}
+.modal-footer{border-top:1px solid #f0f0f5}
+.chart-container{position:relative;height:380px;width:100%}
+@media(max-width:768px){
+  .login-page{flex-direction:column}
+  .login-visual{flex:0 0 auto;height:200px;padding:20px;overflow:hidden}
+  .computer-model{transform:scale(0.4) rotateY(-3deg);transform-origin:center center}
+  .login-right{flex:0 0 auto;padding:20px}
+  .login-card{padding:32px 24px;width:100%}
+  .icon-3d{display:none}
+  .sidebar{width:0;overflow:hidden}.sidebar.show{width:260px}.main-content{margin-left:0;padding:16px}
+}
+.spinner{display:inline-block;width:20px;height:20px;border:3px solid #e0e0e0;border-top-color:#667eea;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.badge-status{padding:4px 12px;border-radius:50px;font-size:12px;font-weight:500}
+.badge-active{background:#e8f5e9;color:#2e7d32}
+.badge-expired{background:#fff3e0;color:#e65100}
+.badge-cancelled{background:#fce4ec;color:#c62828}
+.badge-pending_pay{background:#fff8e1;color:#f57f17}
+.badge-paid{background:#e3f2fd;color:#1565c0}
+.badge-refunding{background:#fce4ec;color:#c62828}
+.badge-refunded{background:#f3e5f5;color:#7b1fa2}
+.badge-delivered{background:#e8f5e9;color:#2e7d32}
+.badge-missed{background:#fce4ec;color:#c62828}
+.badge-pending{background:#fff3e0;color:#e65100}
+/* ====== 轻提示弹窗 ====== */
+.dialog-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(200,200,210,0.35);z-index:99999;display:flex;align-items:center;justify-content:center}
+.dialog-box{background:#fff;border-radius:16px;width:400px;max-width:88vw;position:relative}
+.dialog-title{padding:20px 24px 0;font-size:20px;font-weight:700;color:#1a1a2e;letter-spacing:0.5px}
+.dialog-close{position:absolute;top:16px;right:18px;background:none;border:none;font-size:20px;color:#b0b0b0;cursor:pointer;line-height:1;padding:4px}
+.dialog-close:hover{color:#666}
+.dialog-body{display:flex;gap:16px;padding:20px 24px;align-items:flex-start}
+.dialog-icon{width:44px;height:44px;flex-shrink:0;border-radius:50%;background:#fff3e0;display:flex;align-items:center;justify-content:center;font-size:22px;color:#f9a825}
+.dialog-text{flex:1;font-size:14px;color:#555;line-height:1.6;padding-top:2px}
+.dialog-footer{display:flex;justify-content:flex-end;gap:10px;padding:0 24px 20px}
+.dialog-btn{min-width:80px;padding:8px 20px;border-radius:8px;font-size:14px;cursor:pointer;border:1px solid;transition:all .2s;font-weight:500}
+.dialog-btn-cancel{background:#fff;border-color:#d0d0d8;color:#666}
+.dialog-btn-cancel:hover{background:#f5f5f5}
+.dialog-btn-confirm{background:#4a7cf7;border-color:#4a7cf7;color:#fff}
+.dialog-btn-confirm:hover{background:#3a6ae0}
+.dialog-btn-danger{background:#e53e3e;border-color:#e53e3e;color:#fff}
+.dialog-btn-danger:hover{background:#c53030}
+
+
+/* ====== 分页组件 ====== */
+.pagination-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-top:1px solid #f0f0f5;flex-wrap:wrap;gap:10px}
+.pagination-bar .page-info{font-size:13px;color:#888}
+.pagination-bar .page-controls{display:flex;align-items:center;gap:6px}
+.pagination-bar .page-btn{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 10px;border:1px solid #e0e0e8;border-radius:8px;background:#fff;color:#555;font-size:13px;cursor:pointer;transition:all .2s;user-select:none}
+.pagination-bar .page-btn:hover{background:#f5f7ff;border-color:#667eea;color:#667eea}
+.pagination-bar .page-btn.active{background:#667eea;border-color:#667eea;color:#fff;font-weight:600}
+.pagination-bar .page-btn:disabled{opacity:0.4;cursor:not-allowed}
+.pagination-bar .page-btn:disabled:hover{background:#fff;border-color:#e0e0e8;color:#555}
+.pagination-bar .page-size-select{border:1px solid #e0e0e8;border-radius:8px;padding:6px 10px;font-size:13px;color:#555;background:#fff;cursor:pointer}
+.pagination-bar .page-size-select:focus{outline:none;border-color:#667eea}
+
+</style>
+</head>
+<body>
+<!-- ====== 登录页 - B端科技风 ====== -->
+<div class="login-page" id="loginPage">
+  <!-- 背景光晕 -->
+  <div class="bg-glow-1"></div>
+  <div class="bg-glow-2"></div>
+  
+  <!-- 浮动粒子 -->
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  
+  <!-- 左侧：数据海报设计 -->
+  <div class="login-visual">
+    <div class="computer-model">
+      <!-- 环绕光带 -->
+      <div class="ring-light"></div>
+      
+      <!-- 显示器 - 亚克力磨砂玻璃质感 -->
+      <div class="monitor">
+        <div class="monitor-glow"></div>
+        <div class="screen-content">
+          <!-- 屏幕顶部导航栏 -->
+          <div class="screen-nav">
+            <div class="nav-dot red"></div>
+            <div class="nav-dot yellow"></div>
+            <div class="nav-dot green"></div>
+            <span class="nav-title">Dashboard</span>
+          </div>
+          
+          <!-- 统计图表条 -->
+          <div class="chart-section">
+            <div class="chart-header">
+              <span class="title">订阅统计</span>
+              <span class="subtitle">2026年度</span>
+            </div>
+            <div class="chart-bar-group">
+              <div class="chart-bar"></div>
+              <div class="chart-bar"></div>
+              <div class="chart-bar"></div>
+              <div class="chart-bar"></div>
+              <div class="chart-bar"></div>
+              <div class="chart-bar"></div>
+              <div class="chart-bar"></div>
+              <div class="chart-bar"></div>
+            </div>
+          </div>
+          
+          <!-- 折线图 -->
+          <div class="line-chart">
+            <svg viewBox="0 0 200 40" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="lineGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" style="stop-color:rgba(100,160,255,0.3)" />
+                  <stop offset="100%" style="stop-color:rgba(100,160,255,0)" />
+                </linearGradient>
+              </defs>
+              <path class="area" d="M0,40 L0,30 Q25,15 50,25 T100,20 T150,10 T200,15 L200,40 Z"/>
+              <path d="M0,30 Q25,15 50,25 T100,20 T150,10 T200,15"/>
+            </svg>
+          </div>
+          
+          <!-- 迷你表格 -->
+          <div class="table-section">
+            <div class="table-header">
+              <span class="title">订阅排行</span>
+              <span class="more">更多→</span>
+            </div>
+            <div class="mini-table">
+              <div class="mini-row"><div class="cell"></div><div class="cell blue"></div><div class="cell purple"></div></div>
+              <div class="mini-row"><div class="cell"></div><div class="cell purple"></div><div class="cell light"></div></div>
+              <div class="mini-row"><div class="cell"></div><div class="cell light"></div><div class="cell blue"></div></div>
+              <div class="mini-row"><div class="cell"></div><div class="cell blue"></div><div class="cell light"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 底座 -->
+      <div class="monitor-stand"></div>
+      <div class="monitor-base"></div>
+      
+      <!-- 3D立体图标环绕 -->
+      <div class="icon-3d icon-doc"><i class="fas fa-file-alt"></i></div>
+      <div class="icon-3d icon-list"><i class="fas fa-list-ul"></i></div>
+      <div class="icon-3d icon-table"><i class="fas fa-table"></i></div>
+      <div class="icon-3d icon-chart"><i class="fas fa-chart-line"></i></div>
+      <div class="icon-3d icon-data"><i class="fas fa-database"></i></div>
+      <div class="icon-3d icon-setting"><i class="fas fa-cog"></i></div>
+      <div class="icon-3d icon-file"><i class="fas fa-file-csv"></i></div>
+      <div class="icon-3d icon-graph"><i class="fas fa-chart-pie"></i></div>
+    </div>
+  </div>
+  
+  <!-- 右侧：登录卡片 -->
+  <div class="login-right">
+    <div class="login-card">
+    <div class="logo">
+      <div class="logo-icon"><i class="fas fa-newspaper"></i></div>
+      <h2 data-text="报刊订阅管理系统">报刊订阅管理系统</h2>
+      <p>Newspaper Subscription Management System</p>
+    </div>
+    <form id="loginForm">
+      <div class="mb-4">
+        <label class="form-label fw-medium">用户名</label>
+        <div class="input-group">
+          <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-user text-muted"></i></span>
+          <input type="text" class="form-control border-start-0" id="loginUser" placeholder="请输入用户名" required>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-medium">密码</label>
+        <div class="input-group">
+          <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-lock text-muted"></i></span>
+          <input type="password" class="form-control border-start-0" id="loginPass" placeholder="请输入密码" required onkeydown="if(event.key==='Enter') doLogin()">
+        </div>
+      </div>
+      <div id="loginError" class="text-danger mb-3" style="display:none;font-size:14px;"></div>
+      <button type="button" class="btn-login" id="loginBtn" onclick="doLogin()">
+        <span id="loginText">登 录</span>
+        <span id="loginLoading" style="display:none"><span class="spinner"></span> 登录中...</span>
+      </button>
+    </form>
+    <div class="text-center mt-4">
+      <small class="text-muted">管理员: 系统管理员 / admin123</small>
+    </div>
+    <div class="text-center mt-3 pt-3" style="border-top:1px solid #eee">
+      <a href="/user" style="display:inline-flex;align-items:center;gap:8px;padding:10px 24px;background:linear-gradient(135deg,#5b8cff,#7c6af7);color:#fff;border-radius:12px;text-decoration:none;font-size:14px;font-weight:500;transition:all .3s" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(91,140,255,0.3)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+        <i class="fas fa-user"></i> 我是订阅用户，前往用户端
+        <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+  </div>
+  <!-- End login-right -->
+</div>
+<!-- End login-page -->
+<!-- ====== 主界面 ====== -->
+<div class="app-container" id="appContainer">
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <h3><i class="fas fa-newspaper"></i>报刊订阅</h3>
+      <small>Management System</small>
+    </div>
+    <div class="sidebar-menu" id="menuItems">
+      <div class="menu-label">概览</div>
+      <a class="menu-item active" data-page="dashboard"><i class="fas fa-chart-pie"></i>仪表盘</a>
+      <div class="menu-label">业务管理</div>
+      <a class="menu-item" data-page="subscribers"><i class="fas fa-users"></i>人员管理</a>
+      <a class="menu-item" data-page="newspapers"><i class="fas fa-book"></i>报刊管理</a>
+      <a class="menu-item" data-page="subscriptions"><i class="fas fa-hand-holding-usd"></i>订阅管理</a>
+      <a class="menu-item" data-page="delivery"><i class="fas fa-truck" style="color:#4CAF50"></i>配送管理</a>
+      <a class="menu-item" data-page="aftersale"><i class="fas fa-undo-alt" style="color:#FF9800"></i>售后管理</a>
+      <a class="menu-item" data-page="announcement"><i class="fas fa-bullhorn" style="color:#2196F3"></i>公告管理</a>
+      <div class="menu-label">查询统计</div>
+      <a class="menu-item" data-page="query"><i class="fas fa-search"></i>查询订阅</a>
+      <a class="menu-item" data-page="statistics"><i class="fas fa-chart-bar"></i>统计分析</a>
+      <div class="menu-label" id="adminLabel">系统管理</div>
+      <a class="menu-item" data-page="operators" id="menuOperators"><i class="fas fa-user-shield"></i>操作员管理</a>
+      <a class="menu-item" data-page="backup"><i class="fas fa-database"></i>备份恢复</a>
+      <a class="menu-item" data-page="logs"><i class="fas fa-history"></i>操作日志</a>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <div class="topbar">
+      <h4 id="pageTitle">仪表盘</h4>
+      <div class="user-info">
+        <div class="avatar" id="userAvatar">管</div>
+        <div>
+          <div style="font-size:14px;font-weight:600;" id="userName">管理员</div>
+          <div><span class="role-badge" id="userRole">admin</span></div>
+        </div>
+        <button class="btn-logout ms-2" onclick="doLogout()" title="退出登录"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </div>
+
+    <!-- 仪表盘 -->
+    <div class="page active" id="pageDashboard">
+      <div class="row g-4 mb-4" id="statCards"></div>
+      <div class="row g-4">
+        <div class="col-md-7"><div class="content-card"><div class="card-header"><h5>报刊订阅统计</h5></div><div class="card-body"><div class="chart-container"><canvas id="chartPapers"></canvas></div></div></div></div>
+        <div class="col-md-5"><div class="content-card"><div class="card-header"><h5>部门订阅占比</h5></div><div class="card-body"><div class="chart-container"><canvas id="chartDepts"></canvas></div></div></div></div>
+      </div>
+    </div>
+
+    <!-- 人员管理 -->
+    <div class="page" id="pageSubscribers">
+      <div class="content-card">
+        <div class="card-header">
+          <h5><i class="fas fa-users text-primary me-2"></i>订阅人员列表</h5>
+          <div class="d-flex gap-2">
+            <input type="text" class="form-control form-control-sm" style="width:200px" id="searchSub" placeholder="按姓名搜索...">
+            <button class="btn btn-primary btn-sm" onclick="loadSubscribers()"><i class="fas fa-search"></i></button>
+            <button class="btn btn-success btn-sm" onclick="showSubModal()"><i class="fas fa-plus"></i> 新增</button>
+          </div>
+        </div>
+        <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>编号</th><th>姓名</th><th>性别</th><th>电话</th><th>邮箱</th><th>部门</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody id="subTable"></tbody></table></div><div id="pageBar_subTable" class="pagination-bar"></div></div>
+      </div>
+    </div>
+
+    <!-- 报刊管理 -->
+    <div class="page" id="pageNewspapers">
+      <div class="content-card">
+        <div class="card-header">
+          <h5><i class="fas fa-book text-info me-2"></i>报刊信息列表</h5>
+          <div class="d-flex gap-2">
+            <input type="text" class="form-control form-control-sm" style="width:200px" id="searchPaper" placeholder="按名称搜索...">
+            <button class="btn btn-primary btn-sm" onclick="loadNewspapers()"><i class="fas fa-search"></i></button>
+            <button class="btn btn-success btn-sm" onclick="showPaperModal()"><i class="fas fa-plus"></i> 新增</button>
+          </div>
+        </div>
+        <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>编号</th><th>报刊名称</th><th>类别</th><th>出版社</th><th>单价</th><th>周期</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody id="paperTable"></tbody></table></div><div id="pageBar_paperTable" class="pagination-bar"></div></div>
+      </div>
+    </div>
+    <!-- 订阅管理 -->
+    <div class="page" id="pageSubscriptions">
+      <div class="row g-4 mb-4">
+        <div class="col-12">
+          <div class="content-card">
+            <div class="card-header"><h5><i class="fas fa-plus-circle text-success me-2"></i>新建订阅</h5></div>
+            <div class="card-body">
+              <form id="subForm" class="row g-3 align-items-end">
+                <div class="col-md-2"><label class="form-label">订阅人员</label><select class="form-select" id="subSubscriber"></select></div>
+                <div class="col-md-2"><label class="form-label">报刊</label><select class="form-select" id="subPaper" onchange="calcAmount()"></select></div>
+                <div class="col-md-1"><label class="form-label">份数</label><input type="number" class="form-control" id="subQty" value="1" min="1" onchange="calcAmount()"></div>
+                <div class="col-md-1"><label class="form-label">月数</label><input type="number" class="form-control" id="subMonths" value="12" min="1" onchange="calcAmount()"></div>
+                <div class="col-md-2"><label class="form-label">开始日期</label><input type="date" class="form-control" id="subStart"></div>
+                <div class="col-md-2"><label class="form-label">金额</label><input type="text" class="form-control fw-bold text-danger" id="subAmount" readonly></div>
+                <div class="col-md-2"><button type="button" class="btn btn-success w-100" onclick="doSubscribe()"><i class="fas fa-check"></i> 确认订阅</button></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="content-card">
+        <div class="card-header"><h5><i class="fas fa-list me-2"></i>订阅记录</h5><button class="btn btn-outline-primary btn-sm" onclick="loadSubscriptions()"><i class="fas fa-sync"></i> 刷新</button></div>
+        <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>编号</th><th>订阅人</th><th>报刊</th><th>份数</th><th>开始</th><th>结束</th><th>总金额</th><th>状态</th><th>操作员</th><th>时间</th><th>操作</th></tr></thead><tbody id="subTable2"></tbody></table></div><div id="pageBar_subTable2" class="pagination-bar"></div></div>
+      </div>
+    </div>
+
+    <!-- 查询 -->
+    <div class="page" id="pageQuery">
+      <div class="content-card mb-4">
+        <div class="card-header"><h5><i class="fas fa-filter me-2"></i>查询条件</h5></div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-3"><select class="form-select" id="qType"><option value="subscriber">按人员查询</option><option value="newspaper">按报刊查询</option><option value="department">按部门查询</option><option value="order">按订单号查询</option><option value="keyword">关键词搜索</option></select></div>
+            <div class="col-md-3" id="qTargetWrap"><select class="form-select" id="qTarget"></select></div>
+            <div class="col-md-3" id="qKeywordWrap" style="display:none"><input class="form-control" id="qKeyword" placeholder="输入订单号/人员/报刊..." onkeydown="if(event.key==='Enter') doQuery()"></div>
+            <div class="col-md-2"><button class="btn btn-primary" onclick="doQuery()"><i class="fas fa-search"></i> 查 询</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="content-card">
+        <div class="card-header"><h5>查询结果</h5><span id="qResultCount" class="text-muted"></span></div>
+        <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>编号</th><th>订单号</th><th>订阅人</th><th>报刊</th><th>份数</th><th>开始</th><th>结束</th><th>总金额</th><th>状态</th><th>操作</th></tr></thead><tbody id="queryTable"></tbody></table></div><div id="pageBar_queryTable" class="pagination-bar"></div></div>
+      </div>
+    </div>
+
+    <!-- 统计 -->
+    <div class="page" id="pageStatistics">
+      <div class="row g-4 mb-4">
+        <div class="col-md-4"><div class="content-card"><div class="card-header"><h5>按人员统计</h5></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>姓名</th><th>部门</th><th>报刊数</th><th>金额</th></tr></thead><tbody id="statsSub"></tbody></table></div></div></div></div>
+        <div class="col-md-4"><div class="content-card"><div class="card-header"><h5>按报刊统计</h5></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>报刊</th><th>类别</th><th>订阅数</th><th>金额</th></tr></thead><tbody id="statsPaper"></tbody></table></div></div></div></div>
+        <div class="col-md-4"><div class="content-card"><div class="card-header"><h5>按部门统计</h5></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>部门</th><th>人数</th><th>次数</th><th>金额</th></tr></thead><tbody id="statsDept"></tbody></table></div></div></div></div>
+      </div>
+      <div class="content-card">
+        <div class="card-header"><h5>订阅统计图表</h5></div>
+        <div class="card-body"><div class="chart-container" style="height:400px"><canvas id="chartStats"></canvas></div></div>
+      </div>
+    </div>
+    <!-- 操作员管理 -->
+    <div class="page" id="pageOperators">
+      <div class="content-card">
+        <div class="card-header"><h5><i class="fas fa-user-shield text-warning me-2"></i>操作员管理</h5><button class="btn btn-success btn-sm" onclick="showOpModal()"><i class="fas fa-plus"></i> 新增操作员</button></div>
+        <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>编号</th><th>用户名</th><th>角色</th><th>电话</th><th>状态</th><th>最后登录</th><th>创建时间</th><th>操作</th></tr></thead><tbody id="opTable"></tbody></table></div><div id="pageBar_opTable" class="pagination-bar"></div></div>
+      </div>
+    </div>
+
+    <!-- 备份恢复 -->
+    <div class="page" id="pageBackup">
+      <!-- 数据库存储信息 -->
+      <div class="content-card mb-4">
+        <div class="card-header"><h5><i class="fas fa-server text-info me-2"></i>数据库存储信息</h5></div>
+        <div class="card-body">
+          <div class="row g-3" id="dbInfoRow">
+            <div class="col-md-3">
+              <div class="p-3 rounded-3" style="background:#f8f9ff">
+                <small class="text-muted">数据库名称</small>
+                <div class="fw-bold fs-6" id="dbName"><span class="spinner"></span></div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="p-3 rounded-3" style="background:#f8f9ff">
+                <small class="text-muted">MySQL 数据目录</small>
+                <div class="fw-bold fs-6" id="dbDataDir" style="font-size:13px!important;word-break:break-all"><span class="spinner"></span></div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="p-3 rounded-3" style="background:#f8f9ff">
+                <small class="text-muted">数据库大小</small>
+                <div class="fw-bold fs-6" id="dbSize"><span class="spinner"></span></div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="p-3 rounded-3" style="background:#f8f9ff">
+                <small class="text-muted">数据表数量</small>
+                <div class="fw-bold fs-6" id="dbTables"><span class="spinner"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 操作区 -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-4">
+          <div class="content-card text-center p-4">
+            <i class="fas fa-download text-primary" style="font-size:36px;margin-bottom:12px;"></i>
+            <h5>备份数据库</h5>
+            <p class="text-muted small">导出为 SQL 文件</p>
+            <button class="btn btn-primary" onclick="doBackup()"><i class="fas fa-database"></i> 开始备份</button>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="content-card text-center p-4">
+            <i class="fas fa-upload text-success" style="font-size:36px;margin-bottom:12px;"></i>
+            <h5>导入恢复</h5>
+            <p class="text-muted small">从 SQL 文件恢复</p>
+            <input type="file" id="restoreFileInput" accept=".sql" style="display:none" onchange="doRestoreWithFile(this)">
+            <button class="btn btn-success" onclick="document.getElementById('restoreFileInput').click()"><i class="fas fa-undo"></i> 选择文件恢复</button>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="content-card text-center p-4">
+            <i class="fas fa-file-export text-warning" style="font-size:36px;margin-bottom:12px;"></i>
+            <h5>导出数据</h5>
+            <p class="text-muted small">导出为 CSV 格式</p>
+            <select class="form-select form-select-sm mb-2" id="exportTableSelect" style="width:80%;margin:0 auto">
+              <option value="subscriber">订阅人员</option>
+              <option value="newspaper">报刊信息</option>
+              <option value="subscription">订阅记录</option>
+              <option value="department">部门</option>
+              <option value="operator">操作员</option>
+            </select>
+            <button class="btn btn-warning" onclick="doExportCSV()"><i class="fas fa-file-csv"></i> 导出CSV</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 备份列表 -->
+      <div class="content-card">
+        <div class="card-header">
+          <h5><i class="fas fa-history me-2"></i>备份历史</h5>
+          <span class="text-muted small" id="backupDirLabel"></span>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead><tr><th>编号</th><th>文件名</th><th>类型</th><th>文件大小</th><th>操作员</th><th>备份时间</th><th>操作</th></tr></thead>
+              <tbody id="backupTable"></tbody>
+            </table>
+          </div>
+          <div id="pageBar_backupTable" class="pagination-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 操作日志 -->
+    <div class="page" id="pageLogs">
+      <div class="content-card">
+        <div class="card-header"><h5><i class="fas fa-history text-secondary me-2"></i>操作日志</h5><button class="btn btn-outline-primary btn-sm" onclick="loadLogs()"><i class="fas fa-sync"></i> 刷新</button></div>
+        <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>编号</th><th>操作员</th><th>操作</th><th>对象</th><th>详情</th><th>时间</th></tr></thead><tbody id="logTable"></tbody></table></div><div id="pageBar_logTable" class="pagination-bar"></div></div>
+      </div>
+    </div>
+
+    <!-- ====== 配送管理 ====== -->
+    <div class="page" id="pageDelivery">
+      <div class="row g-4 mb-4">
+        <div class="col-12">
+          <div class="content-card">
+            <div class="card-header"><h5><i class="fas fa-truck text-primary me-2"></i>配送任务列表</h5>
+              <div class="d-flex gap-2 flex-wrap">
+                <button class="btn btn-info btn-sm" onclick="showAssignDialog()"><i class="fas fa-user-tag"></i> 分配配送员</button>
+                <button class="btn btn-success btn-sm" onclick="batchMarkDelivered()"><i class="fas fa-check"></i> 批量标记已送达</button>
+                <button class="btn btn-warning btn-sm" onclick="batchMarkMissed()"><i class="fas fa-exclamation"></i> 标记漏送</button>
+                <button class="btn btn-outline-primary btn-sm" onclick="loadDeliveries()"><i class="fas fa-sync"></i> 刷新</button>
+              </div>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead><tr><th><input type="checkbox" id="deliveryAll" onchange="toggleAllDelivery()"></th><th>任务编号</th><th>报刊名称</th><th>订阅人</th><th>配送员</th><th>期数</th><th>应配送日</th><th>实际配送日</th><th>状态</th><th>签收人</th></tr></thead>
+                  <tbody id="deliveryTable"></tbody>
+                </table>
+                <div id="pageBar_deliveryTable" class="pagination-bar"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== 售后管理 ====== -->
+<!-- AFTERSALE_PAGE_START -->
+    <div class="page" id="pageAftersale">
+      <div class="content-card mb-4">
+        <div class="card-header"><h5><i class="fas fa-undo-alt text-danger me-2"></i>售后工单管理</h5><button class="btn btn-outline-primary btn-sm" onclick="loadAfterSales()"><i class="fas fa-sync"></i> 刷新</button></div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead><tr><th>售后编号</th><th>订阅编号</th><th>类型</th><th>原因</th><th>退费金额</th><th>状态</th><th>处理人</th><th>申请时间</th><th>操作</th></tr></thead>
+              <tbody id="afterSaleTable"></tbody>
+            </table>
+            <div id="pageBar_afterSaleTable" class="pagination-bar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== 公告管理 ====== -->
+    <div class="page" id="pageAnnouncement">
+      <div class="content-card mb-4">
+        <div class="card-header"><h5><i class="fas fa-bullhorn text-warning me-2"></i>发布公告</h5></div>
+        <div class="card-body">
+          <form id="annForm" class="row g-3">
+            <div class="col-md-6"><label class="form-label">公告标题</label><input class="form-control" id="annTitle" placeholder="请输入公告标题"></div>
+            <div class="col-md-3"><label class="form-label">类型</label><select class="form-select" id="annType"><option value="other">系统公告</option><option value="price_change">调价通知</option><option value="stop">停刊通知</option><option value="change">改刊通知</option><option value="holiday">休刊通知</option></select></div>
+            <div class="col-md-3"><label class="form-label">优先级</label><select class="form-select" id="annPriority"><option value="normal">普通</option><option value="high">高</option><option value="urgent">紧急</option></select></div>
+            <div class="col-12"><label class="form-label">公告内容</label><textarea class="form-control" id="annContent" rows="3"></textarea></div>
+            <div class="col-12"><button type="button" class="btn btn-primary" onclick="publishAnnouncement()"><i class="fas fa-paper-plane"></i> 发布公告</button></div>
+          </form>
+        </div>
+      </div>
+      <div class="content-card">
+        <div class="card-header"><h5>已发布公告</h5><button class="btn btn-outline-primary btn-sm" onclick="loadAnnouncements()"><i class="fas fa-sync"></i> 刷新</button></div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead><tr><th>编号</th><th>标题</th><th>类型</th><th>优先级</th><th>置顶</th><th>状态</th><th>发布人</th><th>发布时间</th><th>操作</th></tr></thead>
+              <tbody id="announcementTable"></tbody>
+            </table>
+            <div id="pageBar_announcementTable" class="pagination-bar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 模态框 -->
+<div class="modal fade" id="formModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" id="modalTitle">表单</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+        <button type="button" class="btn btn-primary" id="modalSaveBtn" onclick="modalSave()">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+let TOKEN="",USER={},modalMode="",modalId=null,bootstrapModal;
+
+async function api(method,url,body){
+  const opts={method,headers:{"Authorization":"Bearer "+TOKEN,"Content-Type":"application/json"}};
+  if(body) opts.body=JSON.stringify(body);
+  const r=await fetch(url,opts);const data=await r.json();
+  if(!r.ok) throw new Error(data.error||"请求失败");
+  return data;
+}
+// 全局未捕获异常处理 - 防止页面白屏
+window.onerror=function(msg,url,line){console.error("页面错误:",msg,"at",line);return true};
+window.addEventListener("unhandledrejection",function(e){console.error("未处理的Promise:",e.reason);e.preventDefault()});
+
+function $(id){return document.getElementById(id)}
+function dateStr(){return new Date().toISOString().split("T")[0]}
+function subStatusMap(s){var m={pending_pay:'待支付',paid:'已支付',active:'有效',expired:'已过期',cancelled:'已取消',refunding:'退款中',refunded:'已退款'};return m[s]||s}
+function statusMap(s){var m={pending:'待派送',delivering:'派送中',delivered:'已送达',missed:'漏送',resent:'补发'};return m[s]||s}
+function astatusMap(s){var m={pending:'待审核',processing:'处理中',completed:'已完成',rejected:'已驳回'};return m[s]||s}
+function anntypeMap(t){var m={price_change:'调价通知',stop:'停刊通知',change:'改刊通知',holiday:'休刊通知',other:'系统公告'};return m[t]||t}
+function typeMap(t){var m={unsubscribe:'退订',miss_delivery:'漏送',wrong_delivery:'错送',damage:'破损',not_received:'未收到'};return m[t]||t}
+
+/* ====== 确认弹窗组件 ====== */
+function showAlert(m){return new Promise(function(r){
+  var ov=document.createElement('div');ov.className='dialog-overlay';
+  var bx=document.createElement('div');bx.className='dialog-box';
+  bx.innerHTML='<div class="dialog-title">提示</div><button class="dialog-close">&times;</button><div class="dialog-body"><div class="dialog-icon"><i class="fas fa-info-circle"></i></div><div class="dialog-text">'+m+'</div></div><div class="dialog-footer"><button class="dialog-btn dialog-btn-confirm">确定</button></div></div>';
+  bx.querySelector('.dialog-close').onclick=function(){ov.remove()};
+  bx.querySelector('.dialog-btn-confirm').onclick=function(){ov.remove()};
+  ov.appendChild(bx);document.body.appendChild(ov);
+})}
+function showConfirm(m){return new Promise(function(r){
+  var ov=document.createElement('div');ov.className='dialog-overlay';
+  var bx=document.createElement('div');bx.className='dialog-box';
+  bx.innerHTML='<div class="dialog-title">提示</div><button class="dialog-close">&times;</button><div class="dialog-body"><div class="dialog-icon"><i class="fas fa-exclamation-triangle"></i></div><div class="dialog-text">'+m+'</div></div><div class="dialog-footer"><button class="dialog-btn dialog-btn-cancel">取消</button><button class="dialog-btn dialog-btn-confirm">确定</button></div></div>';
+  bx.querySelector('.dialog-close').onclick=function(){ov.remove();r(false)};
+  bx.querySelector('.dialog-btn-cancel').onclick=function(){ov.remove();r(false)};
+  bx.querySelector('.dialog-btn-confirm').onclick=function(){ov.remove();r(true)};
+  ov.appendChild(bx);document.body.appendChild(ov);
+})}
+function showPrompt(m,v){return new Promise(function(r){
+  var ov=document.createElement('div');ov.className='dialog-overlay';
+  var bx=document.createElement('div');bx.className='dialog-box';
+  bx.innerHTML='<div class="dialog-title">提示</div><button class="dialog-close">&times;</button><div class="dialog-body"><div class="dialog-icon"><i class="fas fa-pen"></i></div><div class="dialog-text" style="width:100%"><p style="margin-bottom:8px">'+m+'</p></div></div><div class="dialog-footer"><button class="dialog-btn dialog-btn-cancel">取消</button><button class="dialog-btn dialog-btn-confirm">确定</button></div></div>';
+  var inp=document.createElement('input');inp.className='form-control';inp.style.width='100%';inp.value=v||'';
+  bx.querySelector('.dialog-text').appendChild(inp);
+  bx.querySelector('.dialog-close').onclick=function(){ov.remove();r(null)};
+  bx.querySelector('.dialog-btn-cancel').onclick=function(){ov.remove();r(null)};
+  bx.querySelector('.dialog-btn-confirm').onclick=function(){var i=ov.querySelector('input');r(i?i.value:null);ov.remove()};
+  ov.appendChild(bx);document.body.appendChild(ov);
+  setTimeout(function(){var i=ov.querySelector('input');if(i)i.focus()},100);
+})}
+/* ====== 分页通用函数 ====== */
+var pageState={}; // { tableId: { data:[], page:1, size:10 } }
+function initPage(tableId, data, size){
+  pageState[tableId]={data:data, page:1, size:size||10};
+  // 重置滚轮绑定，下次renderPage重新绑定
+  var oldCard=document.getElementById(tableId);
+  if(oldCard){ var c=oldCard.closest('.content-card'); if(c) c._wheelBound=false; }
+  renderPage(tableId);
+}
+function renderPage(tableId){
+  var ps=pageState[tableId]; if(!ps||!ps.data) return;
+  var total=ps.data.length, totalPages=Math.ceil(total/ps.size)||1;
+  if(ps.page>totalPages) ps.page=totalPages;
+  var start=(ps.page-1)*ps.size, end=Math.min(start+ps.size, total);
+  var pageData=ps.data.slice(start, end);
+  // 渲染表格
+  var tb=document.getElementById(tableId);
+  if(tb) tb.innerHTML=pageData.join("");
+  // 更新分页UI
+  var bar=document.getElementById('pageBar_'+tableId);
+  if(bar) {
+    bar.innerHTML=buildPageBar(tableId, ps.page, totalPages, total, start+1, end);
+  }
+  // 滚轮翻页：绑定到整个表格卡片区域
+  if(totalPages>1){
+    var card=tb?tb.closest('.content-card'):null;
+    if(card && !card._wheelBound){
+      card._wheelBound=true;
+      card.onwheel=function(e){
+        // 仅当鼠标在表格区域时触发翻页
+        var ct=this.querySelector('.table-responsive');
+        if(ct && (ct===e.target||ct.contains(e.target))){
+          e.preventDefault();
+          if(e.deltaY<0) changePage(tableId, -1);
+          else changePage(tableId, 1);
+        }
+      };
+    }
+  }
+}
+function changePage(tableId, delta){
+  var ps=pageState[tableId]; if(!ps) return;
+  ps.page=Math.max(1, Math.min(ps.page+delta, Math.ceil(ps.data.length/ps.size)||1));
+  renderPage(tableId);
+}
+function goPage(tableId, p){
+  var ps=pageState[tableId]; if(!ps) return;
+  ps.page=p; renderPage(tableId);
+}
+function changePageSize(tableId, sel){
+  var ps=pageState[tableId]; if(!ps) return;
+  ps.size=parseInt(sel.value); ps.page=1; renderPage(tableId);
+}
+function buildPageBar(tableId, page, totalPages, total, start, end){
+  if(totalPages<=1 && total<=10) return '';
+  var ps=pageState[tableId]; if(!ps) return '';
+  var h='<span class="page-info">共 '+total+' 条，显示 '+start+'-'+end+' 条</span><div class="page-controls">';
+  h+='<button class="page-btn" onclick="changePage(\''+tableId+'\',-1)" '+(page<=1?'disabled':'')+'><i class="fas fa-chevron-left"></i></button>';
+  // 页码按钮
+  var maxBtns=5, half=Math.floor(maxBtns/2);
+  var from=Math.max(1, page-half), to=Math.min(totalPages, from+maxBtns-1);
+  if(to-from<maxBtns-1) from=Math.max(1, to-maxBtns+1);
+  if(from>1) h+='<button class="page-btn" onclick="goPage(\''+tableId+'\',1)">1</button>'+(from>2?'<span style="padding:0 4px;color:#aaa">...</span>':'');
+  for(var i=from;i<=to;i++) h+='<button class="page-btn'+(i===page?' active':'')+'" onclick="goPage(\''+tableId+'\','+i+')">'+i+'</button>';
+  if(to<totalPages) h+=(to<totalPages-1?'<span style="padding:0 4px;color:#aaa">...</span>':'')+'<button class="page-btn" onclick="goPage(\''+tableId+'\','+totalPages+')">'+totalPages+'</button>';
+  h+='<button class="page-btn" onclick="changePage(\''+tableId+'\',1)" '+(page>=totalPages?'disabled':'')+'><i class="fas fa-chevron-right"></i></button>';
+  h+='<select class="page-size-select" onchange="changePageSize(\''+tableId+'\',this)"><option value="5" '+(ps.size===5?'selected':'')+'>5条/页</option><option value="10" '+(ps.size===10?'selected':'')+'>10条/页</option><option value="20" '+(ps.size===20?'selected':'')+'>20条/页</option><option value="50" '+(ps.size===50?'selected':'')+'>50条/页</option></select>';
+  h+='</div>';
+  return h;
+}
+
+// ====== 登录 ======
+let loginBusy = false;
+async function doLogin(){
+  if(loginBusy) return;
+  loginBusy = true;
+  try {
+    const u=$("loginUser").value.trim(),p=$("loginPass").value.trim();
+    if(!u||!p){ showLoginError("请输入用户名和密码"); loginBusy=false; return; }
+    $("loginText").style.display="none";$("loginLoading").style.display="inline";$("loginError").style.display="none";
+    
+    const r=await api("POST","/api/login",{username:u,password:p});
+    TOKEN=r.token;USER=r.user;
+    
+    $("loginPage").style.display="none";$("appContainer").style.display="block";
+    $("userName").textContent=USER.name;$("userAvatar").textContent=USER.name.charAt(0);
+    
+    const roleMap={super_admin:"超级管理员",admin:"管理员",operator:"操作员",auditor:"审核员",delivery:"配送员"};
+    const isAdmin = USER.role==="admin" || USER.role==="super_admin";
+    const rb=$("userRole");
+    rb.textContent=roleMap[USER.role]||USER.role;
+    rb.className="role-badge "+(isAdmin?"bg-warning bg-opacity-25 text-warning":"bg-info bg-opacity-25 text-info");
+    
+    if(!isAdmin){
+      if($("adminLabel")) $("adminLabel").style.display="none";
+      if($("menuOperators")) $("menuOperators").style.display="none";
+    }
+    
+    // 延迟加载仪表盘（确保DOM就绪）
+    setTimeout(() => {
+      try { initApp(); } catch(e) { console.error('initApp error:', e); }
+    }, 100);
+  } catch(e) {
+    console.error('Login error:', e);
+    showLoginError(e.message||"登录失败，请检查网络连接");
+  } finally {
+    loginBusy = false;
+  }
+}
+function showLoginError(m){$("loginError").textContent=m;$("loginError").style.display="block";$("loginText").style.display="inline";$("loginLoading").style.display="none"}
+async function doLogout(){if(!await showConfirm("确定退出系统吗？"))return;TOKEN="";USER={};$("loginPage").style.display="flex";$("appContainer").style.display="none"}
+
+// ====== 导航 ======
+document.addEventListener("DOMContentLoaded",()=>{
+  document.querySelectorAll(".menu-item").forEach(el=>{
+    el.addEventListener("click",function(e){
+      e.preventDefault();
+      document.querySelectorAll(".menu-item").forEach(m=>m.classList.remove("active"));
+      this.classList.add("active");const page=this.dataset.page;
+      document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+      const map={dashboard:"Dashboard",subscribers:"Subscribers",newspapers:"Newspapers",subscriptions:"Subscriptions",query:"Query",statistics:"Statistics",operators:"Operators",backup:"Backup",logs:"Logs",delivery:"Delivery",aftersale:"Aftersale",announcement:"Announcement"};
+      $("page"+map[page]).classList.add("active");
+      const titles={dashboard:"仪表盘",subscribers:"人员管理",newspapers:"报刊管理",subscriptions:"订阅管理",query:"查询订阅",statistics:"统计分析",operators:"操作员管理",backup:"备份恢复",logs:"操作日志",delivery:"配送管理",aftersale:"售后管理",announcement:"公告管理"};
+      $("pageTitle").textContent=titles[page]||page;
+      const actions={dashboard:loadDashboard,subscribers:loadSubscribers,newspapers:loadNewspapers,subscriptions:()=>{loadSubDropdowns();loadSubscriptions()},query:()=>{api("GET","/api/subscribers");updateQTarget()},statistics:loadStatistics,operators:loadOperators,backup:loadBackups,logs:loadLogs,delivery:loadDeliveries,aftersale:loadAfterSales,announcement:()=>{loadAnnouncements()}};
+      if(actions[page])actions[page]();
+    });
+  });
+});
+
+function initApp(){loadDashboard();$("subStart").value=dateStr()}
+
+// ====== 模态框 ======
+function showModal(title,html,mode,id){
+  modalMode=mode;modalId=id;$("modalTitle").textContent=title;$("modalBody").innerHTML=html;
+  if(!bootstrapModal)bootstrapModal=new bootstrap.Modal($("formModal"));
+  bootstrapModal.show();
+}
+function closeModal(){if(bootstrapModal)bootstrapModal.hide()}
+// ====== 仪表盘 ======
+var dashChartPapers=null, dashChartDepts=null;
+async function loadDashboard(){
+  try{
+    const d=await api("GET","/api/dashboard");
+    $("statCards").innerHTML=`
+      <div class="col-md-3"><div class="stat-card"><div class="stat-icon" style="background:#e8f4fd;color:#2196F3"><i class="fas fa-users"></i></div><div class="stat-number">${d.subCount}</div><div class="stat-label">订阅人员</div></div></div>
+      <div class="col-md-3"><div class="stat-card"><div class="stat-icon" style="background:#e8f5e9;color:#4CAF50"><i class="fas fa-book"></i></div><div class="stat-number">${d.paperCount}</div><div class="stat-label">报刊种类</div></div></div>
+      <div class="col-md-3"><div class="stat-card"><div class="stat-icon" style="background:#fff3e0;color:#FF9800"><i class="fas fa-hand-holding-usd"></i></div><div class="stat-number">${d.activeSub}</div><div class="stat-label">有效订阅</div></div></div>
+      <div class="col-md-3"><div class="stat-card"><div class="stat-icon" style="background:#fce4ec;color:#E91E63"><i class="fas fa-yen-sign"></i></div><div class="stat-number">¥${Number(d.totalAmount).toFixed(2)}</div><div class="stat-label">总金额</div></div></div>`;
+
+    const papers=await api("GET","/api/stats/newspapers");
+    if(dashChartPapers){ dashChartPapers.destroy(); dashChartPapers=null; }
+    if(typeof Chart!="undefined") dashChartPapers=new Chart($("chartPapers"),{type:"bar",data:{labels:papers.map(p=>p.paper_name),datasets:[{label:"订阅金额",data:papers.map(p=>p.total_amount),backgroundColor:"rgba(102,126,234,0.6)",borderColor:"#667eea",borderWidth:1,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+
+    const depts=await api("GET","/api/stats/departments");
+    if(dashChartDepts){ dashChartDepts.destroy(); dashChartDepts=null; }
+    if(typeof Chart!="undefined") dashChartDepts=new Chart($("chartDepts"),{type:"doughnut",data:{labels:depts.map(d=>d.dept_name),datasets:[{data:depts.map(d=>d.total_amount),backgroundColor:["#667eea","#764ba2","#f093fb","#4facfe","#43e97b","#fa709a"]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom"}}}});
+  }catch(e){console.error(e)}
+}
+
+// ====== 人员管理 ======
+async function loadSubscribers(){
+  try{
+    const name=$("searchSub").value.trim();
+    const data=name?await api("GET","/api/subscribers?name="+name):await api("GET","/api/subscribers");
+    var htmlArr=data.map(s=>`<tr>
+      <td>${s.sub_id}</td><td>${s.sub_name}</td><td>${s.gender}</td>
+      <td>${s.phone||"-"}</td><td>${s.email||"-"}</td>
+      <td>${s.dept_name||"-"}</td>
+      <td><span class="badge bg-${s.status==1?"success":"secondary"}">${s.status==1?"正常":"注销"}</span></td>
+      <td>${s.create_time?s.create_time.substring(0,10):"-"}</td>
+      <td>
+        <button class="btn btn-sm btn-outline-primary" onclick="editSub(${s.sub_id})"><i class="fas fa-edit"></i></button>
+        <button class="btn btn-sm btn-outline-danger" onclick="deleteSub(${s.sub_id},'${s.sub_name}')"><i class="fas fa-trash"></i></button>
+      </td></tr>`);
+    initPage("subTable", htmlArr, 10);
+    renderPage("subTable");
+  }catch(e){await showAlert("加载失败: "+e.message)}
+}
+
+async function showSubModal(id){
+  const depts=await api("GET","/api/departments");
+  const dopts='<option value="">无部门</option>'+depts.map(d=>`<option value="${d.dept_id}">${d.dept_name}</option>`).join("");
+  const html=`<div class="row g-3">
+    <div class="col-md-6"><label class="form-label">姓名</label><input class="form-control" id="fSubName"></div>
+    <div class="col-md-6"><label class="form-label">性别</label><select class="form-select" id="fSubGender"><option value="男">男</option><option value="女">女</option></select></div>
+    <div class="col-md-6"><label class="form-label">电话</label><input class="form-control" id="fSubPhone"></div>
+    <div class="col-md-6"><label class="form-label">邮箱</label><input class="form-control" id="fSubEmail"></div>
+    <div class="col-md-6"><label class="form-label">部门</label><select class="form-select" id="fSubDept">${dopts}</select></div>
+  </div>`;
+  if(id){
+    const subs=await api("GET","/api/subscribers");const s=subs.find(x=>x.sub_id===id);
+    showModal("编辑人员",html,"editSub",id);
+    setTimeout(()=>{$("fSubName").value=s.sub_name;$("fSubGender").value=s.gender;$("fSubPhone").value=s.phone||"";$("fSubEmail").value=s.email||"";$("fSubDept").value=s.dept_id||""},100);
+  }else showModal("新增人员",html,"addSub");
+}
+
+async function deleteSub(id,name){if(!await showConfirm("确定删除「"+name+"」吗？"))return;try{await api("DELETE","/api/subscribers/"+id);loadSubscribers()}catch(e){await showAlert(e.message)}}
+
+// ====== 报刊管理 ======
+async function loadNewspapers(){
+  try{
+    const name=$("searchPaper").value.trim();
+    const data=name?await api("GET","/api/newspapers?name="+name):await api("GET","/api/newspapers");
+    var htmlArr=data.map(p=>`<tr>
+      <td>${p.paper_id}</td><td>${p.paper_name}</td><td>${p.category||"-"}</td>
+      <td>${p.publisher||"-"}</td><td>¥${Number(p.price).toFixed(2)}</td><td>${p.period||"-"}</td>
+      <td><span class="badge bg-${p.status==='selling'||p.status==='presale'?'success':'secondary'}">${p.status==='selling'?'在订':p.status==='presale'?'预售':p.status==='soon_off'?'即将下架':p.status==='stopped'?'停刊':p.status==='out_of_stock'?'缺货':p.status}</span></td>
+      <td>${p.create_time?p.create_time.substring(0,10):"-"}</td>
+      <td>
+        <button class="btn btn-sm btn-outline-primary" onclick="editPaper(${p.paper_id})"><i class="fas fa-edit"></i></button>
+        <button class="btn btn-sm btn-outline-danger" onclick="deletePaper(${p.paper_id},'${p.paper_name}')"><i class="fas fa-trash"></i></button>
+      </td></tr>`);
+    initPage("paperTable", htmlArr, 10);
+    renderPage("paperTable");
+  }catch(e){await showAlert("加载失败: "+e.message)}
+}
+
+function showPaperModal(id){
+  const cats=["日报","周刊","月刊","双月刊","季刊"].map(c=>`<option value="${c}">${c}</option>`).join("");
+  const per=["每日出版","每周一期","每月一期","双月一期","每季一期"].map(p=>`<option value="${p}">${p}</option>`).join("");
+  const html=`<div class="row g-3">
+    <div class="col-md-8"><label class="form-label">报刊名称</label><input class="form-control" id="fPaperName"></div>
+    <div class="col-md-4"><label class="form-label">类别</label><select class="form-select" id="fPaperCat">${cats}</select></div>
+    <div class="col-md-6"><label class="form-label">出版社</label><input class="form-control" id="fPaperPub"></div>
+    <div class="col-md-3"><label class="form-label">单价</label><input type="number" step="0.01" class="form-control" id="fPaperPrice"></div>
+    <div class="col-md-3"><label class="form-label">周期</label><select class="form-select" id="fPaperPeriod">${per}</select></div>
+    <div class="col-md-6"><label class="form-label">封面图片</label><input class="form-control" id="fPaperCover" placeholder="图片URL或上传"></div>
+    <div class="col-md-6 d-flex align-items-end gap-2">
+      <input type="file" id="coverUploadInput" accept="image/*" style="display:none" onchange="uploadCover(this)">
+      <button class="btn btn-outline-primary btn-sm" onclick="document.getElementById('coverUploadInput').click()"><i class="fas fa-upload"></i> 上传封面</button>
+      <div id="coverPreview" style="width:40px;height:40px;border-radius:6px;background:#f0f0f0;display:none;background-size:cover;background-position:center"></div>
+    </div>
+    <div class="col-12"><label class="form-label">简介</label><textarea class="form-control" id="fPaperDesc" rows="2"></textarea></div>
+  </div>`;
+  if(id){
+    api("GET","/api/newspapers").then(data=>{const p=data.find(x=>x.paper_id===id);
+      showModal("编辑报刊",html,"editPaper",id);
+      setTimeout(()=>{$("fPaperName").value=p.paper_name;$("fPaperCat").value=p.category||"日报";$("fPaperPub").value=p.publisher||"";$("fPaperPrice").value=p.price;$("fPaperPeriod").value=p.period||"每日出版";$("fPaperDesc").value=p.description||"";$("fPaperCover").value=p.cover_url||"";if(p.cover_url){var pp=$("coverPreview");pp.style.display="block";pp.style.backgroundImage="url("+p.cover_url+")"}},100)});
+  }else showModal("新增报刊",html,"addPaper");
+}
+
+async function deletePaper(id,name){if(!await showConfirm("确定删除「"+name+"」吗？"))return;try{await api("DELETE","/api/newspapers/"+id);loadNewspapers()}catch(e){await showAlert(e.message)}}
+
+// ====== 订阅管理 ======
+async function loadSubDropdowns(){
+  try{
+    const[subs,papers]=await Promise.all([api("GET","/api/subscribers"),api("GET","/api/newspapers")]);
+    $("subSubscriber").innerHTML=subs.filter(s=>s.status==1).map(s=>`<option value="${s.sub_id}">${s.sub_name}</option>`).join("");
+    $("subPaper").innerHTML=papers.filter(p=>p.status==='selling'||p.status==='presale').map(p=>`<option value="${p.paper_id}">${p.paper_name} - ¥${Number(p.price).toFixed(2)}</option>`).join("");
+    calcAmount();
+  }catch(e){console.error(e)}
+}
+
+function calcAmount(){
+  const opts=document.querySelectorAll("#subPaper option");if(!opts.length)return;
+  const idx=$("subPaper").selectedIndex;const txt=opts[idx]?.text||"";
+  const price=parseFloat(txt.match(/[\d.]+/)?.[0]||"0");
+  const qty=parseInt($("subQty").value)||1;const months=parseInt($("subMonths").value)||1;
+  $("subAmount").value="¥"+(price*qty*months).toFixed(2);
+}
+
+async function doSubscribe(){
+  const sid=parseInt($("subSubscriber").value),pid=parseInt($("subPaper").value);
+  const papers=await api("GET","/api/newspapers");const paper=papers.find(p=>p.paper_id===pid);
+  if(!paper)return await showAlert("请选择报刊");
+  const qty=parseInt($("subQty").value),months=parseInt($("subMonths").value),start=$("subStart").value;
+  const total=paper.price*qty*months;
+  const sd=new Date(start);sd.setMonth(sd.getMonth()+months);
+  if(!await showConfirm("确认订阅？\n金额: ¥"+total.toFixed(2)+"\n期限: "+months+"个月"))return;
+  try{
+    await api("POST","/api/subscriptions",{subscriber_id:sid,paper_id:pid,quantity:qty,start_date:start,end_date:sd.toISOString().split("T")[0],months,unit_price:paper.price,total_amount:total});
+    await showAlert("订阅成功！");loadSubscriptions();
+  }catch(e){await showAlert("订阅失败: "+e.message)}
+}
+
+async function loadSubscriptions(){
+  try{
+    const data=await api("GET","/api/subscriptions");
+    var htmlArr=data.map(s=>`<tr>
+      <td>${s.sub_id}</td><td>${s.sub_name}</td><td>${s.paper_name}</td>
+      <td>${s.quantity}</td><td>${s.start_date?s.start_date.substring(0,10):"-"}</td>
+      <td>${s.end_date?s.end_date.substring(0,10):"-"}</td>
+      <td class="fw-bold">¥${parseFloat(s.total_amount).toFixed(2)}</td>
+      <td><span class="badge-status badge-${s.status}">${subStatusMap(s.status)}</span></td>
+      <td>${s.op_name||"-"}</td>
+      <td style="font-size:12px">${s.sub_time?s.sub_time.substring(0,16):"-"}</td>
+      <td>${s.status==="active"?`<button class="btn btn-sm btn-outline-warning" onclick="cancelSub(${s.sub_id})">取消</button>`:"-"}</td>
+    </tr>`);
+    initPage("subTable2", htmlArr, 10);
+    renderPage("subTable2");
+  }catch(e){console.error(e)}
+}
+
+async function cancelSub(id){if(!await showConfirm("确定取消？"))return;await api("PUT","/api/subscriptions/"+id+"/cancel");loadSubscriptions()}
+// ====== 查询 ======
+$("qType").addEventListener("change",function(){
+  var type=$("qType").value;
+  if(type==="order"||type==="keyword"){
+    $("qTargetWrap").style.display="none";
+    $("qKeywordWrap").style.display="block";
+  } else {
+    $("qTargetWrap").style.display="block";
+    $("qKeywordWrap").style.display="none";
+    updateQTarget();
+  }
+});
+async function updateQTarget(){
+  const type=$("qType").value;
+  let data;
+  if(type==="subscriber") data=await api("GET","/api/subscribers");
+  else if(type==="newspaper") data=await api("GET","/api/newspapers");
+  else data=await api("GET","/api/departments");
+  $("qTarget").innerHTML=data.map(d=>{
+    if(type==="subscriber") return `<option value="s_${d.sub_id}">${d.sub_name}</option>`;
+    if(type==="newspaper") return `<option value="p_${d.paper_id}">${d.paper_name}</option>`;
+    return `<option value="d_${d.dept_id}">${d.dept_name}</option>`;
+  }).join("");
+}
+
+async function doQuery(){
+  const type=$("qType").value;
+  let data;
+  if(type==="order"||type==="keyword"){
+    var keyword=$("qKeyword").value.trim();
+    if(!keyword){ alert("请输入关键词"); return; }
+    data=await api("GET","/api/subscriptions/search?keyword="+encodeURIComponent(keyword));
+  } else {
+    var val=$("qTarget").value;
+    if(!val){ alert("请选择查询对象"); return; }
+    var parts=val.split("_"),id=parseInt(parts[1]);
+    if(type==="subscriber") data=await api("GET","/api/subscriptions?subscriber_id="+id);
+    else if(type==="newspaper") data=await api("GET","/api/subscriptions?paper_id="+id);
+    else data=await api("GET","/api/subscriptions?dept_id="+id);
+  }
+  var htmlArr=data.map(s=>`<tr>
+    <td>${s.sub_id}</td>
+    <td style="font-size:12px;max-width:150px;overflow:hidden;text-overflow:ellipsis" title="${s.order_no||''}">${s.order_no||"-"}</td>
+    <td>${s.sub_name}</td><td>${s.paper_name}</td>
+    <td>${s.quantity}</td><td>${s.start_date?s.start_date.substring(0,10):"-"}</td>
+    <td>${s.end_date?s.end_date.substring(0,10):"-"}</td>
+    <td>¥${parseFloat(s.total_amount).toFixed(2)}</td>
+    <td><span class="badge-status badge-${s.status}">${subStatusMap(s.status)}</span></td>
+    <td>
+      ${s.status==='active'||s.status==='paid'?`<button class="btn btn-sm btn-outline-warning" onclick="cancelQuerySub(${s.sub_id})" title="取消"><i class="fas fa-times"></i></button>`:''}
+      ${s.status==='pending_pay'?`<button class="btn btn-sm btn-outline-success" onclick="payQuerySub(${s.sub_id})" title="标记支付"><i class="fas fa-check"></i></button>`:''}
+      <button class="btn btn-sm btn-outline-info" onclick="viewQuerySub(${s.sub_id})" title="详情"><i class="fas fa-info-circle"></i></button>
+    </td>
+  </tr>`);
+  initPage("queryTable", htmlArr, 10);
+  renderPage("queryTable");
+  $("qResultCount").textContent="共 "+data.length+" 条记录";
+}
+
+// 查询结果中的操作
+async function cancelQuerySub(id){
+  if(!await showConfirm("确定取消该订阅？")) return;
+  try{ await api("PUT","/api/subscriptions/"+id+"/cancel"); await showAlert("已取消"); doQuery(); }catch(e){await showAlert(e.message)}
+}
+async function payQuerySub(id){
+  if(!await showConfirm("确定标记为已支付？")) return;
+  try{ await api("PUT","/api/subscriptions/"+id+"/pay"); await showAlert("已标记"); doQuery(); }catch(e){await showAlert(e.message)}
+}
+async function viewQuerySub(id){
+  try{
+    var data=await api("GET","/api/subscriptions");
+    var s=data.find(function(x){return x.sub_id===id;});
+    if(!s){ alert("找不到该订单"); return; }
+    var html='<div class="p-2">'+
+      '<div class="row g-3">'+
+      '<div class="col-md-6"><strong>订单号：</strong>'+ (s.order_no||"-") +'</div>'+
+      '<div class="col-md-6"><strong>状态：</strong>'+ subStatusMap(s.status) +'</div>'+
+      '<div class="col-md-6"><strong>订阅人：</strong>'+ s.sub_name +'</div>'+
+      '<div class="col-md-6"><strong>报刊：</strong>'+ s.paper_name +'</div>'+
+      '<div class="col-md-4"><strong>份数：</strong>'+ s.quantity +'</div>'+
+      '<div class="col-md-4"><strong>月数：</strong>'+ s.months +'</div>'+
+      '<div class="col-md-4"><strong>金额：</strong>¥'+ parseFloat(s.total_amount).toFixed(2) +'</div>'+
+      '<div class="col-md-6"><strong>开始：</strong>'+ (s.start_date?s.start_date.substring(0,10):"-") +'</div>'+
+      '<div class="col-md-6"><strong>结束：</strong>'+ (s.end_date?s.end_date.substring(0,10):"-") +'</div>'+
+      '<div class="col-md-6"><strong>操作员：</strong>'+ (s.op_name||"-") +'</div>'+
+      '<div class="col-md-6"><strong>时间：</strong>'+ (s.sub_time?s.sub_time.substring(0,16):"-") +'</div>'+
+      (s.notes?'<div class="col-12"><strong>备注：</strong>'+ s.notes +'</div>':'')+
+      '</div></div>';
+    showModal("订单详情"+id, html);
+  }catch(e){await showAlert(e.message)}
+}
+
+// ====== 统计 ======
+var statsChartInstance=null;
+async function loadStatistics(){
+  try{
+    const[subs,papers,depts]=await Promise.all([
+      api("GET","/api/stats/subscribers"),api("GET","/api/stats/newspapers"),api("GET","/api/stats/departments")]);
+    $("statsSub").innerHTML=subs.map(s=>`<tr><td>${s.sub_name}</td><td>${s.dept_name||"-"}</td><td>${s.paper_count}</td><td class="fw-bold">¥${parseFloat(s.total_amount).toFixed(2)}</td></tr>`).join("");
+    $("statsPaper").innerHTML=papers.map(p=>`<tr><td>${p.paper_name}</td><td>${p.category||"-"}</td><td>${p.sub_count}</td><td class="fw-bold">¥${parseFloat(p.total_amount).toFixed(2)}</td></tr>`).join("");
+    $("statsDept").innerHTML=depts.map(d=>`<tr><td>${d.dept_name}</td><td>${d.sub_count}</td><td>${d.sub_times}</td><td class="fw-bold">¥${parseFloat(d.total_amount).toFixed(2)}</td></tr>`).join("");
+
+    // 销毁旧图表
+    if(statsChartInstance){ statsChartInstance.destroy(); statsChartInstance=null; }
+    if(typeof Chart!="undefined"){
+      statsChartInstance=new Chart($("chartStats"),{type:"bar",data:{labels:papers.map(p=>p.paper_name.substring(0,6)+(p.paper_name.length>6?"..":"")),datasets:[{label:"订阅金额",data:papers.map(p=>p.total_amount),backgroundColor:"rgba(102,126,234,0.6)",borderColor:"#667eea",borderWidth:1,borderRadius:6},{label:"订阅份数",data:papers.map(p=>p.total_qty),backgroundColor:"rgba(76,175,80,0.6)",borderColor:"#4CAF50",borderWidth:1,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"top"}}}});
+    }
+  }catch(e){console.error(e)}
+}
+
+// ====== 操作员管理 ======
+async function loadOperators(){
+  if(USER.role!=="admin")return;
+  try{
+    const data=await api("GET","/api/operators");
+    var htmlArr4=data.map(o=>`<tr>
+      <td>${o.op_id}</td><td>${o.op_name}</td>
+      <td><span class="badge bg-${o.role==="admin"?"warning":"info"}">${o.role==="admin"?"管理员":"操作员"}</span></td>
+      <td>${o.phone||"-"}</td>
+      <td><span class="badge bg-${o.status===1?"success":"secondary"}">${o.status===1?"启用":"禁用"}</span></td>
+      <td style="font-size:12px">${o.last_login?o.last_login.substring(0,16):"-"}</td>
+      <td style="font-size:12px">${o.create_time?o.create_time.substring(0,10):"-"}</td>
+      <td>
+        <button class="btn btn-sm btn-outline-warning" onclick="resetPwd(${o.op_id},'${o.op_name}')"><i class="fas fa-key"></i></button>
+        <button class="btn btn-sm btn-outline-${o.status===1?"secondary":"success"}" onclick="toggleOp(${o.op_id})">${o.status===1?"禁用":"启用"}</button>
+      </td></tr>`);
+    initPage("opTable", htmlArr4, 10);
+    renderPage("opTable");
+  }catch(e){await showAlert("加载失败: "+e.message)}
+}
+function showOpModal(){
+  showModal("新增操作员",`<div class="row g-3">
+    <div class="col-md-6"><label class="form-label">用户名</label><input class="form-control" id="fOpName"></div>
+    <div class="col-md-6"><label class="form-label">密码</label><input class="form-control" id="fOpPwd" value="123456"></div>
+    <div class="col-md-6"><label class="form-label">角色</label><select class="form-select" id="fOpRole"><option value="operator">操作员</option><option value="admin">管理员</option></select></div>
+    <div class="col-md-6"><label class="form-label">电话</label><input class="form-control" id="fOpPhone"></div>
+  </div>`,"addOp");
+}
+async function resetPwd(id,name){const pwd=await showPrompt("请输入「"+name+"」的新密码:")||"123456";await api("PUT","/api/operators/"+id+"/reset-password",{password:pwd});await showAlert("密码已重置")}
+async function toggleOp(id){await api("PUT","/api/operators/"+id+"/toggle-status");loadOperators()}
+
+// ====== 备份与导出 ======
+// 加载数据库信息
+async function loadDbInfo(){
+  try{
+    const info=await api("GET","/api/db-info");
+    $("dbName").textContent=info.database;
+    $("dbDataDir").textContent=info.dataDir;
+    $("dbSize").textContent=info.dbSizeMB+" MB";
+    $("dbTables").textContent=info.tableCount+" 张表";
+    $("backupDirLabel").textContent="备份目录: "+info.backupDir;
+  }catch(e){console.error(e)}
+}
+
+async function doBackup(){if(!await showConfirm("开始备份？"))return;try{const r=await api("POST","/api/backup");await showAlert("备份成功！");loadBackups()}catch(e){await showAlert("备份失败: "+e.message)}}
+
+// 从文件恢复
+async function doRestoreWithFile(fileInput){
+  const file=fileInput.files[0];
+  if(!file) return;
+  if(!await showConfirm("确定要从文件 "+file.name+" 恢复数据库？\n\n⚠ 此操作将覆盖所有现有数据！")){
+    fileInput.value=""; return;
+  }
+  const formData=new FormData();
+  formData.append("backup", file);
+  try{
+    const r=await fetch("/api/restore", {method:"POST", headers:{"Authorization":"Bearer "+TOKEN}, body:formData});
+    const result=await r.json();
+    if(r.ok){ await showAlert("恢复成功！请刷新页面"); loadBackups(); }
+    else await showAlert("恢复失败: "+(result.error||"未知错误"));
+  }catch(e){await showAlert("恢复失败: "+e.message)}
+  fileInput.value="";
+}
+
+// 导出CSV
+async function doExportCSV(){
+  const table=$("exportTableSelect").value;
+  const tableNames={subscriber:"订阅人员",newspaper:"报刊信息",subscription:"订阅记录",department:"部门",operator:"操作员"};
+  try{
+    const data=await api("GET","/api/export/"+table);
+    if(!data||data.length===0){ alert("该表没有数据"); return; }
+    // 生成CSV
+    const headers=Object.keys(data[0]);
+    let csv=headers.join(",")+"\n";
+    data.forEach(function(row){
+      csv+=headers.map(function(h){
+        var val=row[h];
+        if(val===null||val===undefined) return "";
+        val=String(val).replace(/"/g,'""');
+        return val.includes(",")||val.includes("\n")||val.includes('"')?'"'+val+'"':val;
+      }).join(",")+"\n";
+    });
+    // 下载
+    const blob=new Blob(["\uFEFF"+csv], {type:"text/csv;charset=utf-8"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download=table+"_"+new Date().toISOString().slice(0,10)+".csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    await showAlert("导出成功！共 "+data.length+" 条记录");
+  }catch(e){await showAlert("导出失败: "+e.message)}
+}
+
+async function loadBackups(){
+  try{
+    const data=await api("GET","/api/backups");
+    $("backupTable").innerHTML=data.map(b=>`<tr>
+      <td>${b.backup_id}</td>
+      <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis">${b.file_name}</td>
+      <td><span class="badge bg-info">${b.backup_type}</span></td>
+      <td>${b.file_size?((b.file_size/1024).toFixed(1)+" KB"):"-"}</td>
+      <td>${b.op_name||"-"}</td>
+      <td style="font-size:12px">${b.backup_time||"-"}</td>
+      <td><button class="btn btn-sm btn-outline-info" onclick="downloadBackup(${b.backup_id})" title="下载"><i class="fas fa-download"></i></button></td>
+    </tr>`).join("");
+    // 加载数据库信息
+    loadDbInfo();
+  }catch(e){console.error(e)}
+}
+
+async function downloadBackup(id){
+  try{
+    const data=await api("GET","/api/backups");
+    const item=data.find(function(b){return b.backup_id===id;});
+    if(item){
+      const a=document.createElement("a");
+      a.href="/api/backup-download/"+id;
+      a.download=item.file_name;
+      a.click();
+    }
+  }catch(e){await showAlert("下载失败: "+e.message)}
+}
+
+// ====== 操作日志 ======
+async function loadLogs(){try{
+  const data=await api("GET","/api/logs");
+  var htmlArr5=data.map(l=>`<tr><td>${l.log_id}</td><td>${l.op_name||"-"}</td><td><span class="badge bg-secondary">${l.action}</span></td><td>${l.target||"-"}</td><td style="max-width:300px;overflow:hidden;text-overflow:ellipsis">${l.details||"-"}</td><td style="font-size:12px">${l.log_time||"-"}</td></tr>`);
+    initPage("logTable", htmlArr5, 10);
+    renderPage("logTable");
+}catch(e){console.error(e)}}
+
+// ====== 统一保存 ======
+async function modalSave(){
+  try{
+    if(modalMode==="addSub"){
+      await api("POST","/api/subscribers",{sub_name:$("fSubName").value,gender:$("fSubGender").value,phone:$("fSubPhone").value,email:$("fSubEmail").value,dept_id:parseInt($("fSubDept").value)||null});
+      loadSubscribers();closeModal();
+    }else if(modalMode==="editSub"){
+      await api("PUT","/api/subscribers/"+modalId,{sub_name:$("fSubName").value,gender:$("fSubGender").value,phone:$("fSubPhone").value,email:$("fSubEmail").value,dept_id:parseInt($("fSubDept").value)||null,status:1});
+      loadSubscribers();closeModal();
+    }else if(modalMode==="addPaper"){
+      await api("POST","/api/newspapers",{paper_name:$("fPaperName").value,category:$("fPaperCat").value,publisher:$("fPaperPub").value,price:parseFloat($("fPaperPrice").value),period:$("fPaperPeriod").value,description:$("fPaperDesc").value,cover_url:$("fPaperCover").value});
+      loadNewspapers();closeModal();
+    }else if(modalMode==="editPaper"){
+      await api("PUT","/api/newspapers/"+modalId,{paper_name:$("fPaperName").value,category:$("fPaperCat").value,publisher:$("fPaperPub").value,price:parseFloat($("fPaperPrice").value),period:$("fPaperPeriod").value,description:$("fPaperDesc").value,cover_url:$("fPaperCover").value,status:1});
+      loadNewspapers();closeModal();
+    }else if(modalMode==="addOp"){
+      await api("POST","/api/operators",{op_name:$("fOpName").value,password:$("fOpPwd").value,role:$("fOpRole").value,phone:$("fOpPhone").value});
+      loadOperators();closeModal();
+    }
+  }catch(e){await showAlert("保存失败: "+e.message)}
+}
+
+function editSub(id){showSubModal(id)}
+function editPaper(id){showPaperModal(id)}
+// 封面上传
+
+async function uploadCover(input){
+
+  var file=input.files[0];if(!file)return;
+
+  var fd=new FormData();fd.append("cover",file);
+
+  try{
+
+    var r=await fetch("/api/upload/cover",{method:"POST",headers:{"Authorization":"Bearer "+TOKEN},body:fd});
+
+    var result=await r.json();
+
+    if(r.ok){$("fPaperCover").value=result.url;var pp=$("coverPreview");pp.style.display="block";pp.style.backgroundImage="url("+result.url+")"}
+
+    else alert("上传失败: "+(result.error||""));
+
+  }catch(e){await showAlert("上传失败: "+e.message)}
+
+  input.value="";
+
+}
+
+// ====== 配送管理 ======
+let deliveryChecked=new Set();
+function toggleAllDelivery(){const c=$("deliveryAll").checked;document.querySelectorAll(".delivery-check").forEach(el=>{el.checked=c;const id=parseInt(el.dataset.id);c?deliveryChecked.add(id):deliveryChecked.delete(id)})}
+function toggleDelivery(el){const id=parseInt(el.dataset.id);el.checked?deliveryChecked.add(id):deliveryChecked.delete(id)}
+async function loadDeliveries(){
+  try{
+    const data=await api("GET","/api/delivery/tasks");
+    var htmlArr=data.map(t=>`<tr>
+      <td><input type="checkbox" class="delivery-check" data-id="${t.task_id}" onchange="toggleDelivery(this)"></td>
+      <td>${t.task_id}</td>
+      <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis" title="${t.paper_name||''}">${t.paper_name||"-"}</td>
+      <td>${t.subscriber_name||"-"}</td>
+      <td>${t.dp_name||"未分配"}</td>
+      <td>${t.period_no}</td><td>${t.deliver_date?t.deliver_date.substring(0,10):"-"}</td>
+      <td>${t.actual_date?t.actual_date.substring(0,10):"-"}</td>
+      <td><span class="badge bg-${t.status==='delivered'?'success':t.status==='missed'?'danger':t.status==='delivering'?'info':'secondary'}">${statusMap(t.status)}</span></td>
+      <td>${t.sign_name||"-"}</td>
+    </tr>`);
+    initPage("deliveryTable", htmlArr, 10);
+    renderPage("deliveryTable");
+  }catch(e){console.error(e)}
+}
+// statusMap defined above
+
+// 显示分配配送员对话框
+async function showAssignDialog(){
+  if(deliveryChecked.size===0)return await showAlert("请先勾选要分配的配送任务");
+  try{
+    var dps=await api("GET","/api/delivery/personnel");
+    if(dps.length===0){ alert("暂无可用的配送员，请先在配送人员管理中新增"); return; }
+    var opts=dps.map(d=>'<option value="'+d.dp_id+'">'+d.dp_name+' ('+d.area+')</option>').join("");
+    var html='<div class="text-center mb-3"><p>已选择 <strong>'+deliveryChecked.size+'</strong> 个配送任务</p>'+
+      '<select class="form-select" id="assignDpSelect">'+opts+'</select></div>'+
+      '<div class="text-center"><button class="btn btn-primary" onclick="doAssign()">确认分配</button></div>';
+    showModal("分配配送员", html);
+  }catch(e){await showAlert(e.message)}
+}
+
+async function doAssign(){
+  var dpId=parseInt(document.getElementById("assignDpSelect").value);
+  await api("PUT","/api/delivery/assign",{taskIds:[...deliveryChecked],dpId});
+  await showAlert("分配成功！");
+  closeModal();
+  deliveryChecked.clear();loadDeliveries();
+}
+
+async function batchMarkDelivered(){
+  if(deliveryChecked.size===0)return await showAlert("请先选择配送任务");
+  if(!await showConfirm("标记 "+deliveryChecked.size+" 个任务为已送达？"))return;
+  await api("PUT","/api/delivery/batch-status",{ids:[...deliveryChecked],status:'delivered'});
+  deliveryChecked.clear();loadDeliveries();
+}
+async function batchMarkMissed(){
+  if(deliveryChecked.size===0)return await showAlert("请先选择配送任务");
+  if(!await showConfirm("标记 "+deliveryChecked.size+" 个任务为漏送？"))return;
+  await api("PUT","/api/delivery/batch-status",{ids:[...deliveryChecked],status:'missed'});
+  deliveryChecked.clear();loadDeliveries();
+}
+
+// ====== 售后管理 ======
+async function loadAfterSales(){
+  try{
+    const data=await api("GET","/api/aftersale");
+    if(!data||data.length===0){ $("afterSaleTable").innerHTML='<tr><td colspan="9" class="text-center text-muted py-4">暂无售后工单</td></tr>'; return; }
+    var htmlArr2=data.map(a=>`<tr>
+      <td>${a.as_id}</td><td>${a.sub_id}</td>
+      <td><span class="badge bg-info">${typeMap(a.as_type)}</span></td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${a.reason||"-"}</td>
+      <td class="fw-bold text-danger">¥${(a.refund_amount||0).toFixed(2)}</td>
+      <td><span class="badge bg-${a.status==='completed'?'success':a.status==='rejected'?'danger':a.status==='processing'?'info':'warning'}">${astatusMap(a.status)}</span></td>
+      <td>${a.handler_name||"-"}</td>
+      <td style="font-size:12px">${a.create_time?a.create_time.substring(0,16):"-"}</td>
+      <td>
+        ${a.status==='pending'?`<button class="btn btn-sm btn-success" onclick="approveAS(${a.as_id})"><i class="fas fa-check"></i></button>
+        <button class="btn btn-sm btn-danger" onclick="rejectAS(${a.as_id})"><i class="fas fa-times"></i></button>`:'-'}
+      </td>
+    </tr>`);
+    initPage("afterSaleTable", htmlArr2, 10);
+    renderPage("afterSaleTable");
+  }catch(e){console.error(e)}
+}
+// typeMap defined above
+// astatusMap defined above
+async function approveAS(id){
+  const note=await showPrompt("审核意见:")||"审核通过";
+  await api("PUT","/api/aftersale/"+id,{status:'completed',note});
+  loadAfterSales();
+}
+async function rejectAS(id){
+  const note=await showPrompt("驳回原因:")||"驳回申请";
+  await api("PUT","/api/aftersale/"+id,{status:'rejected',note});
+  loadAfterSales();
+}
+
+// ====== 公告管理 ======
+async function publishAnnouncement(){
+  const title=$("annTitle").value.trim();
+  if(!title)return await showAlert("请输入公告标题");
+  try{
+    await api("POST","/api/announcements",{
+      title,
+      content:$("annContent").value.trim(),
+      ann_type:$("annType").value,
+      priority:$("annPriority").value
+    });
+    await showAlert("公告发布成功！");
+    $("annTitle").value="";$("annContent").value="";
+    loadAnnouncements();
+  }catch(e){await showAlert("发布失败: "+e.message)}
+}
+async function loadAnnouncements(){
+  try{
+    const data=await api("GET","/api/announcements");
+    var htmlArr3=data.map(a=>`<tr>
+      <td>${a.ann_id}</td><td>${a.title}</td>
+      <td><span class="badge bg-info">${anntypeMap(a.ann_type)}</span></td>
+      <td>${a.priority==='urgent'?'<span class="badge bg-danger">紧急</span>':a.priority==='high'?'<span class="badge bg-warning">高</span>':'<span class="badge bg-secondary">普通</span>'}</td>
+      <td>${a.is_top?'<span class="badge bg-danger">置顶</span>':'-'}</td>
+      <td>${a.status==='published'?'<span class="badge bg-success">已发布</span>':'<span class="badge bg-secondary">草稿</span>'}</td>
+      <td>${a.publisher_name||"-"}</td>
+      <td style="font-size:12px">${a.publish_time?a.publish_time.substring(0,16):"-"}</td>
+      <td>
+        <button class="btn btn-sm btn-outline-info" onclick="viewAnn(${a.ann_id})" title="查看内容"><i class="fas fa-eye"></i></button>
+        <button class="btn btn-sm btn-outline-danger" onclick="deleteAnn(${a.ann_id})"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>`);
+    initPage("announcementTable", htmlArr3, 10);
+    renderPage("announcementTable");
+  }catch(e){console.error(e)}
+}
+
+// 查看公告内容
+function viewAnn(id){
+  // 从API重新获取单个公告
+  api("GET","/api/announcements").then(function(data){
+    var a = data.find(function(x){ return x.ann_id===id; });
+    if(!a) { alert("公告不存在"); return; }
+    // 用模态框显示内容
+    var html = '<div class="p-3">'+
+      '<h5 class="mb-3" style="color:#1a1a2e">'+a.title+'</h5>'+
+      '<div class="mb-3"><span class="badge bg-info me-2">'+anntypeMap(a.ann_type)+'</span>'+
+      '<span class="badge bg-'+(a.priority==='urgent'?'danger':a.priority==='high'?'warning':'secondary')+' me-2">'+a.priority+'</span>'+
+      '<small class="text-muted">'+a.publisher_name+' 发布于 '+(a.publish_time?a.publish_time.substring(0,16):"")+'</small></div>'+
+      '<hr>'+
+      '<p style="white-space:pre-wrap;line-height:1.8;color:#333;font-size:15px">'+(a.content||"暂无内容")+'</p>'+
+      '</div>';
+    showModal("公告详情", html, "viewAnn");
+  }).catch(function(e){ showAlert("加载失败: "+e.message); });
+}
+async function deleteAnn(id){if(!await showConfirm("确定删除此公告？"))return;try{await api("DELETE","/api/announcements/"+id);loadAnnouncements()}catch(e){await showAlert(e.message)}}
+
+// ====== 登录态角色控制 ======
+// 非管理员隐藏系统管理菜单
+if(USER.role!=="admin"){
+  // handled in doLogin
+}
+</script>
+</body>
+</html>
